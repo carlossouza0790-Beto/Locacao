@@ -66,6 +66,8 @@ dlldata.c
 *.log
 *.pdf
 *.exe
+*.rar
+*.zip
 temp/
 tmp/
 backup/

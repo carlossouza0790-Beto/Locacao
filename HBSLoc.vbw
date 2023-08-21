@@ -1,4 +1,4 @@
-HBSLoc = 75, 75, 738, 510, , 25, 25, 694, 460, C
+HBSLoc = 75, 75, 738, 510, Z, 25, 25, 694, 460, C
 BasAPIs = 0, 0, 686, 451, C
 BasConnection = 0, 0, 687, 451, C
 BasDefinitions = 50, 50, 735, 501, C
@@ -22,7 +22,7 @@ ToolsConfigurationsPaths = 0, 0, 0, 0, C, 130, 130, 954, 572, C
 Cadastro_Empresas = 0, 0, 0, 0, C, 156, 156, 980, 598, C
 FinanceiroFinanceiroParcelas = 182, 182, 1006, 624, C, 156, 156, 980, 598, C
 FinanceiroFinanceiro = 130, 130, 954, 572, C, 104, 104, 928, 546, C
-EventosRelatorios = 156, 156, 1047, 598, Z, 182, 182, 1006, 624, C
+EventosRelatorios = 156, 156, 1047, 598, , 182, 182, 1006, 624, C
 CadastroBancos = 0, 0, 0, 0, C, 208, 208, 1032, 650, C
 VendasAcessoriosProdutos = 52, 52, 876, 468, , 0, 0, 824, 442, C
 ToolsConfigurationsFaturamento = 0, 0, 0, 0, C, 26, 26, 850, 468, C

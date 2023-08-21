@@ -200,7 +200,7 @@ Begin VB.Form Cadastro_Empresas
          Appearance      =   0  'Flat
          BackColor       =   &H00FFFFFF&
          ForeColor       =   &H00000000&
-         Height          =   1020
+         Height          =   1140
          Left            =   1680
          MaxLength       =   255
          MultiLine       =   -1  'True
@@ -352,7 +352,7 @@ Begin VB.Form Cadastro_Empresas
          Height          =   495
          Left            =   10080
          TabIndex        =   12
-         Top             =   2160
+         Top             =   2280
          Width           =   3135
          _ExtentX        =   5530
          _ExtentY        =   873
