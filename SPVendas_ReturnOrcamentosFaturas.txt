@@ -1,0 +1,6 @@
+SP_ReturnContratosConsistencia
+
+PARAMETERS ArgContrato Text ( 255 );
+SELECT Vendas_Orcamentos.ID_Orcamento, Vendas_Orcamentos.Contrato, Vendas_Orcamentos.SubContrato, Cadastro_Clientes.Nome AS Cliente, Cadastro_Clientes.ID_Cliente
+FROM Vendas_Orcamentos LEFT JOIN Cadastro_Clientes ON Vendas_Orcamentos.ID_Cliente = Cadastro_Clientes.ID_Cliente
+WHERE (((Vendas_Orcamentos.Contrato)=[argcontrato]) AND ((Vendas_Orcamentos.FlagExclusao)=False));

@@ -1,0 +1,5 @@
+SPVendas_ReturnAcessoriosContrato
+
+SELECT Vendas_Orcamentos.Contrato & "/" & Vendas_Orcamentos.SubContrato AS Contrato, Vendas_Orcamentos.Situacao, Vendas_OrcamentosAcessorios.ID_Acessorio, Vendas_OrcamentosAcessorios.Codigo, Vendas_OrcamentosAcessorios.Descricao, Vendas_OrcamentosAcessorios.Unidade, Vendas_OrcamentosAcessorios.Quantidade
+FROM Vendas_Orcamentos LEFT JOIN Vendas_OrcamentosAcessorios ON Vendas_Orcamentos.ID_Orcamento = Vendas_OrcamentosAcessorios.ID_Orcamento
+WHERE (((Vendas_Orcamentos.Situacao)<>"ENCERRADO") AND (([Vendas_Orcamentos].[Contrato] & "/" & [Vendas_Orcamentos].[SubContrato])=[argContrato]));

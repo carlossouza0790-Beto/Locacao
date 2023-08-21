@@ -1,0 +1,244 @@
+SP_ReturnContratosRenovacaoAcessorios
+
+PARAMETERS ArgOrcamento Long;
+SELECT Vendas_Orcamentos.ID_Orcamento, Vendas_OrcamentosAcessorios.ID_Acessorio, Vendas_OrcamentosAcessorios.Codigo, Vendas_OrcamentosAcessorios.Descricao, Vendas_OrcamentosAcessorios.Unidade, Vendas_OrcamentosAcessorios.Quantidade, Vendas_OrcamentosAcessorios.QuantidadeDevolvida, Vendas_OrcamentosAcessorios.Valor, Vendas_OrcamentosAcessorios.Total
+FROM Vendas_Orcamentos LEFT JOIN Vendas_OrcamentosAcessorios ON Vendas_Orcamentos.ID_Orcamento = Vendas_OrcamentosAcessorios.ID_Orcamento
+WHERE (((Vendas_Orcamentos.ID_Orcamento)=[argOrcamento]) AND ((Vendas_Orcamentos.FlagExclusao)=False));
+
+
+
+SP_ReturnBoletosCliente
+
+SELECT Cadastro_Clientes.ID_Cliente, Cadastro_Clientes.Nome, Cadastro_Clientes.Cnpj, Cadastro_Clientes.Endereco, Cadastro_Clientes.Numero, Cadastro_Clientes.Complemento, Cadastro_Clientes.Cep, Cadastro_Clientes.Bairro, Cadastro_Clientes.Cidade, Cadastro_Clientes.Estado
+FROM Cadastro_Clientes
+WHERE (((Cadastro_Clientes.ID_Cliente)=[argID]) AND ((Cadastro_Clientes.FlagExclusao)=False));
+
+Vendas_DevolucoesParciaisAcessorios
+
+Vendas_DevolucoesParciais
+ID_Cliente
+ID_Orcamento
+
+Vendas_DevolucoeParciaisItens
+ID_DevolucaoParcial
+
+Vendas_OrcamentosEquipamento
+DataDevolucao
+
+
+Cadastro_Transportadora
+Telefone
+Celular
+Email
+
+
+Vendas_CadastroRepresentante
+Telefone
+Celular
+
+Vendas_OrcamentosAcessorios
+QuantidadeDevolvida
+FlagDevolvido
+
+SP_ReturnDevolucoesParciais
+
+SELECT Vendas_DevolucoesParciais.ID_DevolucaoParcial, Vendas_DevolucoesParciais.Contrato, Cadastro_Clientes.Nome AS Cliente
+FROM Vendas_DevolucoesParciais LEFT JOIN Cadastro_Clientes ON Vendas_DevolucoesParciais.ID_Cliente = Cadastro_Clientes.ID_Cliente
+WHERE (((Vendas_DevolucoesParciais.FlagExclusao)=False));
+
+SPVendas_ReturnDevolucaoAcessoriosItens
+
+
+
+SPVendas_ReturnAcessoriosContrato
+
+SELECT Vendas_OrcamentosAcessorios.ID_OrcamentoAcessorio, Vendas_Orcamentos.Contrato & "/" & Vendas_Orcamentos.SubContrato AS Contrato, Vendas_Orcamentos.Situacao, Vendas_OrcamentosAcessorios.ID_Acessorio, Vendas_OrcamentosAcessorios.Codigo, Vendas_OrcamentosAcessorios.Descricao, Vendas_OrcamentosAcessorios.Unidade, Vendas_OrcamentosAcessorios.Quantidade
+FROM Vendas_Orcamentos LEFT JOIN Vendas_OrcamentosAcessorios ON Vendas_Orcamentos.ID_Orcamento = Vendas_OrcamentosAcessorios.ID_Orcamento
+WHERE (((Vendas_Orcamentos.Situacao)<>"ENCERRADO") AND (([Vendas_Orcamentos].[Contrato] & "/" & [Vendas_Orcamentos].[SubContrato])=[argContrato]));
+
+
+
+SPVendas_ReturnEquipamentosContrato
+
+SELECT Vendas_OrcamentosEquipamento.ID_OrcamentoEquipamento, Vendas_Orcamentos.Contrato & "/" & Vendas_Orcamentos.SubContrato AS Contrato, Vendas_Orcamentos.Situacao, Vendas_OrcamentosEquipamento.ID_Equipamento, Vendas_OrcamentosEquipamento.Codigo, Vendas_OrcamentosEquipamento.Descricao, Vendas_OrcamentosEquipamento.Patrimonio, Vendas_OrcamentosEquipamento.UnidadeMedida, Vendas_OrcamentosEquipamento.Quantidade
+FROM Vendas_Orcamentos LEFT JOIN Vendas_OrcamentosEquipamento ON Vendas_Orcamentos.ID_Orcamento = Vendas_OrcamentosEquipamento.ID_Orcamento
+WHERE (((Vendas_Orcamentos.Situacao)<>"ENCERRADO") AND (([Vendas_Orcamentos].[Contrato] & "/" & [Vendas_Orcamentos].[SubContrato])=[argContrato]));
+
+
+SPVendas_ReturnPedidosAcessorios
+
+
+
+SP_ReturnContratosRenovacaoEquipamentos
+
+PARAMETERS ArgOrcamento Long;
+SELECT Vendas_Orcamentos.ID_Orcamento, Vendas_OrcamentosEquipamento.ID_Equipamento, Vendas_OrcamentosEquipamento.Codigo, Vendas_OrcamentosEquipamento.Descricao, Vendas_OrcamentosEquipamento.Patrimonio, Vendas_OrcamentosEquipamento.UnidadeMedida, Vendas_OrcamentosEquipamento.Preco, Vendas_OrcamentosEquipamento.Quantidade, Vendas_OrcamentosEquipamento.Valor, Vendas_OrcamentosEquipamento.Quantidade*Vendas_OrcamentosEquipamento.Valor AS Total, Vendas_Orcamentos.Contrato, Vendas_Orcamentos.SubContrato, Vendas_OrcamentosEquipamento.QuantidadeDevolvida, Vendas_OrcamentosEquipamento.FlagDevolvido
+FROM Vendas_Orcamentos LEFT JOIN Vendas_OrcamentosEquipamento ON Vendas_Orcamentos.ID_Orcamento = Vendas_OrcamentosEquipamento.ID_Orcamento
+WHERE (((Vendas_Orcamentos.ID_Orcamento)=[argOrcamento]))
+ORDER BY Vendas_Orcamentos.Contrato DESC , Vendas_Orcamentos.SubContrato DESC;
+
+
+SP_ReturnContratosRenovacaoAcessorios
+
+PARAMETERS ArgOrcamento Long;
+SELECT Vendas_Orcamentos.ID_Orcamento, Vendas_OrcamentosAcessorios.ID_Acessorio, Vendas_OrcamentosAcessorios.Codigo, Vendas_OrcamentosAcessorios.Descricao, Vendas_OrcamentosAcessorios.Unidade, Vendas_OrcamentosAcessorios.Quantidade, Vendas_OrcamentosAcessorios.Valor, Vendas_OrcamentosAcessorios.Total
+FROM Vendas_Orcamentos LEFT JOIN Vendas_OrcamentosAcessorios ON Vendas_Orcamentos.ID_Orcamento = Vendas_OrcamentosAcessorios.ID_Orcamento
+WHERE (((Vendas_Orcamentos.ID_Orcamento)=[argOrcamento]) AND ((Vendas_Orcamentos.FlagExclusao)=False));
+
+
+SPVendas_ReturnEquipamentos
+
+PARAMETERS IDOrcamento Long, IDEmpresa Long;
+SELECT Vendas_OrcamentosEquipamento.ID_Equipamento, Vendas_OrcamentosEquipamento.Codigo, Vendas_OrcamentosEquipamento.Descricao, Vendas_OrcamentosEquipamento.Patrimonio, Vendas_OrcamentosEquipamento.UnidadeMedida, Vendas_OrcamentosEquipamento.Preco, Vendas_OrcamentosEquipamento.Dias, Vendas_OrcamentosEquipamento.Quantidade, Vendas_OrcamentosEquipamento.QuantidadeDevolvida, Vendas_OrcamentosEquipamento.ID_Requisicao, Vendas_OrcamentosEquipamento.Valor-Vendas_OrcamentosEquipamento.Desconto AS Valor, Vendas_OrcamentosEquipamento.Desconto, Vendas_OrcamentosEquipamento.Total, Vendas_OrcamentosEquipamento.FlagExclusao, Vendas_OrcamentosEquipamento.FlagDevolvido
+FROM Vendas_OrcamentosEquipamento
+WHERE (((Vendas_OrcamentosEquipamento.FlagExclusao)=False) AND ((Vendas_OrcamentosEquipamento.ID_Empresa)=[IDEmpresa]) AND ((Vendas_OrcamentosEquipamento.ID_Orcamento)=[IDOrcamento]));
+
+Vendas_Substituicao
+Inserir Campo Observacao  caracter 80
+
+Eventos_OrcamentosEquipamentos
+ID_Cliente
+CNPJ
+IE
+
+SP_ReturnClientePorID
+
+SELECT Cadastro_Clientes.ID_Cliente, Cadastro_Clientes.Nome, Cadastro_Clientes.Cnpj, Cadastro_Clientes.InscricaoEstadual, Cadastro_Clientes.Endereco, Cadastro_Clientes.Numero, Cadastro_Clientes.Bairro, Cadastro_Clientes.Cidade, Cadastro_Clientes.Contato, Cadastro_Clientes.Telefone
+FROM Cadastro_Clientes
+WHERE (((Cadastro_Clientes.ID_Cliente)=[argID]) AND ((Cadastro_Clientes.FlagExclusao)=False));
+
+
+
+SP_ReturnObras
+SELECT Vendas_CadastroObras.ID_Obras, Vendas_CadastroObras.Fantasia, Vendas_CadastroObras.Nome
+FROM Vendas_CadastroObras
+WHERE (((Vendas_CadastroObras.FlagExclusao)=False))
+ORDER BY Vendas_CadastroObras.Fantasia;
+
+
+SP_ReturnContratosRenovacao
+
+PARAMETERS ArgContrato Text ( 255 );
+SELECT Vendas_Orcamentos.ID_Orcamento, Vendas_Orcamentos.Contrato & "/" & Vendas_Orcamentos.SubContrato AS Contrato, Vendas_Orcamentos.SubContrato, Vendas_Orcamentos.DataInicioContrato, Vendas_Orcamentos.DiasContrato, Vendas_Orcamentos.DataVencimentoLocacao, Vendas_Orcamentos.TotalOrcamento, Cadastro_Clientes.Nome AS Cliente, Vendas_Orcamentos.NumeroFatura, Vendas_Orcamentos.DataFatura, Vendas_CadastroObras.Nome AS Obra, Cadastro_Clientes.ID_Cliente, Vendas_CadastroObras.ID_Obras, Vendas_Orcamentos.Elaborado, Vendas_Orcamentos.ID_Vendedor, Vendas_Orcamentos.CondicoesPagamento, Vendas_Orcamentos.Observacao, Vendas_Orcamentos.SubLocacao, Vendas_Orcamentos.TotalEquipamento, Vendas_Orcamentos.TotalAcessorios, Vendas_Orcamentos.TotalOrcamento, Vendas_Orcamentos.TotalReposicao, Vendas_Orcamentos.FretePorConta, Vendas_Orcamentos.DataEntrega, Vendas_Orcamentos.DataEntrega, Vendas_Orcamentos.ID_Transportadora, Vendas_Orcamentos.ID_NaturezaOperação, Vendas_Orcamentos.ValorFrete, Vendas_Orcamentos.ValorSeguro, Vendas_Orcamentos.Comprador, Vendas_Orcamentos.Comprador, Vendas_Orcamentos.ObservacaoFatura, Vendas_Orcamentos.LocalEntrega, Vendas_Orcamentos.NumeroFatura, Vendas_Orcamentos.DataFatura, Vendas_Orcamentos.DataFatura, Vendas_Orcamentos.Observacao, Vendas_Orcamentos.SubLocacao, Vendas_Orcamentos.ID_NaturezaOperação, Vendas_Orcamentos.ObservacaoFatura
+FROM (Vendas_Orcamentos LEFT JOIN Cadastro_Clientes ON Vendas_Orcamentos.ID_Cliente = Cadastro_Clientes.ID_Cliente) LEFT JOIN Vendas_CadastroObras ON Vendas_Orcamentos.ID_Obra = Vendas_CadastroObras.ID_Obras
+WHERE (((Vendas_Orcamentos.Contrato)=[argcontrato]) AND ((Vendas_Orcamentos.FlagExclusao)=False) AND ((Vendas_Orcamentos.FlagCancelado)=False))
+ORDER BY Vendas_Orcamentos.Contrato & "/" & Vendas_Orcamentos.SubContrato DESC;
+
+
+SP_ReturnContratosRenovacaoEquipamentos
+
+PARAMETERS ArgOrcamento Long;
+SELECT Vendas_Orcamentos.ID_Orcamento, Vendas_OrcamentosEquipamento.ID_Equipamento, Vendas_OrcamentosEquipamento.Codigo, Vendas_OrcamentosEquipamento.Descricao, Vendas_OrcamentosEquipamento.Patrimonio, Vendas_OrcamentosEquipamento.UnidadeMedida, Vendas_OrcamentosEquipamento.Preco, Vendas_OrcamentosEquipamento.Quantidade, Vendas_OrcamentosEquipamento.Valor, Vendas_OrcamentosEquipamento.Quantidade*Vendas_OrcamentosEquipamento.Valor AS Total, Vendas_Orcamentos.Contrato, Vendas_Orcamentos.SubContrato, Vendas_OrcamentosEquipamento.QuantidadeDevolvida, Vendas_OrcamentosEquipamento.FlagDevolvido
+FROM Vendas_Orcamentos LEFT JOIN Vendas_OrcamentosEquipamento ON Vendas_Orcamentos.ID_Orcamento = Vendas_OrcamentosEquipamento.ID_Orcamento
+WHERE (((Vendas_Orcamentos.ID_Orcamento)=[argOrcamento]))
+ORDER BY Vendas_Orcamentos.Contrato DESC , Vendas_Orcamentos.SubContrato DESC;
+
+
+SP_ReturnClientes
+
+SELECT Cadastro_Clientes.ID_Cliente, Cadastro_Clientes.Cnpj, Cadastro_Clientes.Fantasia, Cadastro_Clientes.Nome
+FROM Cadastro_Clientes
+WHERE (((Cadastro_Clientes.FlagExclusao)=False))
+ORDER BY Cadastro_Clientes.Nome;
+
+
+SP_ReturnConsisteClientes
+
+SELECT Cadastro_Clientes.ID_Cliente, Cadastro_Clientes.Cnpj, Cadastro_Clientes.Nome
+FROM Cadastro_Clientes
+WHERE (((Cadastro_Clientes.Cnpj)=[argCNPJ]) AND ((Cadastro_Clientes.FlagExclusao)=False));
+
+SP_ReturnObrasCliente
+
+SELECT Vendas_CadastroObras.ID_Obras, Vendas_CadastroObras.Nome
+FROM Vendas_CadastroObras
+WHERE (((Vendas_CadastroObras.ID_Cliente)=[argID]) AND ((Vendas_CadastroObras.FlagExclusao)=False));
+
+
+
+
+
+
+SPVendas_ReturnEquipamentos
+
+PARAMETERS IDOrcamento Long, IDEmpresa Long;
+SELECT Vendas_OrcamentosEquipamento.ID_Equipamento, Vendas_OrcamentosEquipamento.Codigo, Vendas_OrcamentosEquipamento.Descricao, Vendas_OrcamentosEquipamento.Patrimonio, Vendas_OrcamentosEquipamento.UnidadeMedida, Vendas_OrcamentosEquipamento.Preco, Vendas_OrcamentosEquipamento.Dias, Vendas_OrcamentosEquipamento.Quantidade, Vendas_OrcamentosEquipamento.QuantidadeDevolvida, Vendas_OrcamentosEquipamento.ID_Requisicao, Vendas_OrcamentosEquipamento.Valor-Vendas_OrcamentosEquipamento.Desconto AS Valor, Vendas_OrcamentosEquipamento.Desconto, Vendas_OrcamentosEquipamento.Total, Vendas_OrcamentosEquipamento.FlagExclusao, Vendas_OrcamentosEquipamento.FlagDevolvido
+FROM Vendas_OrcamentosEquipamento
+WHERE (((Vendas_OrcamentosEquipamento.FlagExclusao)=False) AND ((Vendas_OrcamentosEquipamento.ID_Empresa)=[IDEmpresa]) AND ((Vendas_OrcamentosEquipamento.ID_Orcamento)=[IDOrcamento]));
+
+
+SPVendas_ReturnEquipamentoOrcamento
+
+PARAMETERS XCodigo Text ( 255 ), IDEmpresa Long;
+SELECT Vendas_CadastroProdutos.ID_Produto, Vendas_CadastroProdutos.Codigo, Vendas_CadastroProdutos.DescricaoResumida AS Descricao, Vendas_TabelaUnidadeDeMedidas.Sigla AS UnidadeMedia, Vendas_CadastroProdutos.ValorVenda, Vendas_CadastroProdutos.FlagControlarEstoque
+FROM Vendas_CadastroProdutos LEFT JOIN Vendas_TabelaUnidadeDeMedidas ON Vendas_CadastroProdutos.ID_Unidade = Vendas_TabelaUnidadeDeMedidas.ID_UnidadeDeMedidas
+WHERE (((Vendas_CadastroProdutos.Codigo)=[XCodigo]) AND ((Vendas_CadastroProdutos.FlagExclusao)=False) AND ((Vendas_CadastroProdutos.ID_Empresa)=[IDEmpresa]));
+
+SP_ReturnEquipamentos
+
+SELECT Vendas_CadastroProdutos.ID_Produto, Vendas_CadastroProdutos.Codigo, Vendas_CadastroProdutos.DescricaoResumida
+FROM Vendas_CadastroProdutos
+WHERE (((Vendas_CadastroProdutos.FlagExclusao)=False))
+ORDER BY Vendas_CadastroProdutos.DescricaoResumida;
+
+Vendas_Orcamentos
+
+ID_Banco
+FlagCancelado
+
+Vendas_CadastroProdutos
+
+FlagControlarEstoque  sim/nao
+
+Cadastro_Fornecedor
+
+criar Campos:
+
+Telefone1
+Telefone2
+Celular
+
+SPVendas_ReturnCadastroCliente
+
+PARAMETERS IDEmpresa Long;
+SELECT Cadastro_Clientes.ID_Cliente, Cadastro_Clientes.Nome, Cadastro_Clientes.Fantasia, Cadastro_Clientes.Endereco & " , " & Cadastro_Clientes.Numero AS Endereco, Cadastro_Clientes.Bairro, Cadastro_Clientes.Cidade, Cadastro_Clientes.Estado, Faturamento_TabelaCondicoesDePagamento.Descricao AS CondicaoPagamento, Cadastro_Clientes.Cep, Cadastro_Clientes.Complemento, Cadastro_Clientes.Numero
+FROM Cadastro_Clientes LEFT JOIN Faturamento_TabelaCondicoesDePagamento ON Cadastro_Clientes.ID_CondicoesPagamento = Faturamento_TabelaCondicoesDePagamento.ID_CondicaoDePagamento
+WHERE (((Cadastro_Clientes.FlagExclusao)=False) AND ((Cadastro_Clientes.ID_Empresa)=[IDEmpresa]))
+ORDER BY Cadastro_Clientes.Nome;
+
+
+SPVendas_ReturnDevolucaoEquipamentosItens
+
+SELECT Vendas_DevolucoeParciaisItens.ID_OrcamentoEquipamento, Vendas_DevolucoeParciaisItens.ID_Orcamento, Vendas_DevolucoeParciaisItens.ID_Equipamento, Vendas_DevolucoeParciaisItens.Codigo, Vendas_DevolucoeParciaisItens.Descricao, Vendas_DevolucoeParciaisItens.Patrimonio, Vendas_DevolucoeParciaisItens.Unidade, Vendas_DevolucoeParciaisItens.Quantidade, Vendas_DevolucoeParciaisItens.QuantidadeDevolvida
+FROM Vendas_DevolucoeParciaisItens
+WHERE (((Vendas_DevolucoeParciaisItens.ID_Orcamento)=[argID]) AND ((Vendas_DevolucoeParciaisItens.FlagExclusao)=False));
+
+SPVendas_ReturnPatrimonioSubstituicao
+
+SELECT Vendas_CadastroProdutosPatrimonio.ID_Patrimonio, Vendas_CadastroProdutosPatrimonio.Patrimonio, Vendas_CadastroProdutosPatrimonio.ID_Produto, Vendas_CadastroProdutos.Codigo, Vendas_CadastroProdutos.DescricaoResumida, Vendas_CadastroProdutosPatrimonio.ValorVenda, Vendas_CadastroProdutosPatrimonio.ID_Cliente, Cadastro_Clientes.Nome AS Cliente
+FROM (Vendas_CadastroProdutosPatrimonio LEFT JOIN Vendas_CadastroProdutos ON Vendas_CadastroProdutosPatrimonio.ID_Produto = Vendas_CadastroProdutos.ID_Produto) LEFT JOIN Cadastro_Clientes ON Vendas_CadastroProdutosPatrimonio.ID_Cliente = Cadastro_Clientes.ID_Cliente
+WHERE (((Vendas_CadastroProdutosPatrimonio.Patrimonio)=[argPatrimonio]) AND ((Vendas_CadastroProdutosPatrimonio.FlagExclusao)=False));
+
+SPVendas_ReturnPedidosAcessorios
+
+PARAMETERS ArgID Long, ArgEmpresa Long;
+SELECT Vendas_OrcamentosAcessorios.ID_OrcamentoAcessorio, Vendas_OrcamentosAcessorios.ID_Orcamento, Vendas_OrcamentosAcessorios.ID_Empresa, Vendas_OrcamentosAcessorios.ID_Acessorio, Vendas_OrcamentosAcessorios.Codigo, Vendas_OrcamentosAcessorios.Descricao, Vendas_OrcamentosAcessorios.Unidade, Vendas_OrcamentosAcessorios.Quantidade, Vendas_OrcamentosAcessorios.Valor, Vendas_OrcamentosAcessorios.Desconto, Vendas_OrcamentosAcessorios.Total, Vendas_OrcamentosAcessorios.ID_Requisicao, Vendas_CadastroComponentes.ValorVenda as ValorReposicao
+FROM Vendas_OrcamentosAcessorios LEFT JOIN Vendas_CadastroComponentes ON Vendas_OrcamentosAcessorios.ID_Acessorio = Vendas_CadastroComponentes.ID_Componente
+WHERE (((Vendas_OrcamentosAcessorios.ID_Orcamento)=[argID]) AND ((Vendas_OrcamentosAcessorios.ID_Empresa)=[argEmpresa]) AND ((Vendas_OrcamentosAcessorios.FlagExclusao)=False));
+
+
+SP_Return_PE_DespesasPorMes
+
+SELECT Month(DataPagamento) AS Mes, Year(DataPagamento) AS Ano, Sum(Financeiro_Financas.ValorPago) AS TotalMesDespesas
+FROM Financeiro_Financas
+WHERE (((Financeiro_Financas.DataPagamento)>=[DataInicial] And (Financeiro_Financas.DataPagamento)<=[DataFinal]))
+GROUP BY Month(DataPagamento), Year(DataPagamento), Financeiro_Financas.FlagExclusao
+HAVING (((Financeiro_Financas.FlagExclusao)=False));
+
+SP_AcessosGrupos
+
+SELECT Acessos_Grupos.ID_Grupo, Acessos_Grupos.NomeGrupo, Acessos_Grupos.DataExpiracao
+FROM Acessos_Grupos
+WHERE (((Acessos_Grupos.FlagExclusao)=False))
+ORDER BY Acessos_Grupos.NomeGrupo;
+

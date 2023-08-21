@@ -1,0 +1,17 @@
+SP_FluxoCaixaDespesasProgramado
+
+
+PARAMETERS argDataInicial DateTime, argDataFinal DateTime;
+SELECT Financeiro_Financas.ID_Financas, Financeiro_Financas.DataCadastro, Financeiro_Financas.DataPagamento, Financeiro_Financas.DataVencimento, Cadastro_Fornecedor.Nome, Cadastro_SubGrupos.SubGrupo, Financeiro_Financas.NotaFiscal, Financeiro_Financas.Valor, Financeiro_Financas.DataPrevisao
+FROM (Financeiro_Financas LEFT JOIN Cadastro_SubGrupos ON Financeiro_Financas.ID_SubGrupo = Cadastro_SubGrupos.ID_SubGrupo) LEFT JOIN Cadastro_Fornecedor ON Financeiro_Financas.ID_Estabelecimento = Cadastro_Fornecedor.ID_Fornecedor
+WHERE (((Financeiro_Financas.DataVencimento)>=[argDataInicial] And (Financeiro_Financas.DataVencimento)<=[ArgDataFinal]) AND ((Financeiro_Financas.FlagCancelado)=False) AND ((Financeiro_Financas.FlagExclusao)=False) AND ((Financeiro_Financas.FlagOperacao)=False))
+ORDER BY Financeiro_Financas.DataPagamento;
+
+
+SP_FluxoCaixaReceitasProgramado
+
+PARAMETERS argDataInicial DateTime, argDataFinal DateTime;
+SELECT Financeiro_Financas.ID_Financas, Financeiro_Financas.DataCadastro, Financeiro_Financas.DataPagamento, Financeiro_Financas.DataVencimento, Cadastro_Clientes.Nome, Cadastro_SubGrupos.SubGrupo, Financeiro_Financas.NotaFiscal, Financeiro_Financas.Valor, Financeiro_Financas.DataPrevisao
+FROM (Financeiro_Financas LEFT JOIN Cadastro_SubGrupos ON Financeiro_Financas.ID_SubGrupo = Cadastro_SubGrupos.ID_SubGrupo) LEFT JOIN Cadastro_Clientes ON Financeiro_Financas.ID_Estabelecimento = Cadastro_Clientes.ID_Cliente
+WHERE (((Financeiro_Financas.DataVencimento)>=[argDataInicial] And (Financeiro_Financas.DataVencimento)<=[ArgDataFinal]) AND ((Financeiro_Financas.FlagCancelado)=False) AND ((Financeiro_Financas.FlagExclusao)=False) AND ((Financeiro_Financas.FlagOperacao)=True))
+ORDER BY Financeiro_Financas.DataPagamento;

@@ -1,0 +1,5 @@
+SP_ReturnOrcamentoFurosItens
+
+SELECT Eventos_OrcamentosFurosItens.ID_OrcamentoFuroItem, Eventos_OrcamentosFurosItens.ID_OrcamentoFuros, Cadastro_Furos.ID_Furo, Cadastro_Furos.Codigo, Cadastro_Furos.Descricao, Eventos_OrcamentosFurosItens.Quantidade, Eventos_OrcamentosFurosItens.ValorUnitario, Eventos_OrcamentosFurosItens.ValorTotal
+FROM Eventos_OrcamentosFurosItens LEFT JOIN Cadastro_Furos ON Eventos_OrcamentosFurosItens.ID_Furo = Cadastro_Furos.ID_Furo
+WHERE (((Eventos_OrcamentosFurosItens.ID_OrcamentoFuros)=[argID]));

@@ -1,0 +1,77 @@
+QualBanco|LocalDePagamento|DataVencimento|Beneficiario|Agencia|AgenciaDigito|Conta|ContaDigito|DataLimite|EspecieDocumento|Aceite|DataProcessamento|NossoNumero|Carteira|EspecieMoeda|ValorPrincipal|ValorDescontoAbatimento|ValorOutrasDeducoes|ValorMoraMulta|ValorOutrosAcrescimos|ValorCobrado|CnpjCpf|NomePagador|Endereco|Numero|Complemento|Cidade|Bairro|Estado|CodigoBarra|LinhaDigitavel|ContraApresentacao|Protegido|ProtegidoPrimeirosNumerosCPF|LeiDeTransparencia|BoletoInstrucao
+ 
+Descrição dos campos que compõem o arquivo para gerar boleto.
+QualBanco
+                - Numero do banco para gerar boleto
+LocalDePagamento
+                - Mensagem do local de pagamento
+DataVencimento
+                - Data de vencimento do boleto
+Beneficiário
+                - Nome de quem vai receber o valor do boleto.  Geralmente é o nome do banco
+Agencia
+                - Agência do banco
+AgenciaDigito
+                - Digito da agencia
+Conta
+                - Conta do banco
+ContaDigito
+                - Digito da conta do banco
+DataLimite
+                - Data limite para a agencia receber o boleto apos data vencimento
+EspecieDocumento
+                - Define o tipo de boleto 1-Simples/2-Composto/3-Duplo (use 1)
+Aceite
+                - Aceite de controle do banco use N
+DataProcessamento
+                - Data do processamento da informação do boleto
+NossoNumero
+                - Nosso numero, numero de controle do cliente emissor do boleto
+Carteira
+                - Numero da carteira no banco
+EspecieMoeda
+                - Especie da moeda
+ValorPrincipal
+                - Valor do boleto
+ValorDescontoAbatimento
+                - Valor de abatimento
+ValorOutrasDeducoes
+                - Valor de outras deduções
+ValorMoraMulta
+                - Valor de mora multa
+ValorOutrosAcrescimos
+                - Valor de outros acrescimo
+ValorCobrado
+                - Valor cobrado (feito o calculo entre acrescimo e deduções, o gerador de boleto não faz calculos)
+CnpjCpf
+                - CNPJ ou CPF do Pagador
+NomePagador
+                - Nome do pagador
+Endereco
+                - Endereço do pagador
+Numero
+                - Numero do endereço
+Complemento
+                - Complemento do endereço
+Cidade
+                - Cidade do endereço
+Bairro
+                - Bairro do endereço
+Estado
+                - Estado do endereço
+CodigoBarra
+                - Codigo de barra do boleto
+LinhaDigitavel
+                - Linha digitavel do boleto
+ContraApresentacao
+                - Marca boleto para contra apresentação. 1-Contra/2-Nao
+Protegido
+                - Indica se o boleto é protegido por criptografica. 1-Encripta/2-Nao
+
+ProtegidoPrimeirosNumerosCPF
+
+                - Indica se usa os primerio numero do cnpf/cpf como senha da criptografica. 1-Sim/2-Nao
+LeiDeTransparencia
+                - Mensagem da lei de transparencia
+BoletoInstrucao
+-                - Instrução ao caixa do banco.

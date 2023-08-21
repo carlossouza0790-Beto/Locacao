@@ -1,0 +1,2936 @@
+
+Option Explicit
+Dim rstNotas As New ADODB.Recordset
+Dim rstNotasItens As New ADODB.Recordset
+Dim rstViewPedidos As New ADODB.Recordset
+Dim rstEmpresa As New ADODB.Recordset
+Dim cmdEmpresa As New ADODB.Command
+Dim Cmd As New ADODB.Command
+Dim SqlViewNotas As String
+Dim SqlViewNotasItens As String
+Dim ExtensoOne As String
+Dim ExtensoTwo As String
+Dim lSave As Boolean
+Dim FlagEstoque As Boolean
+Dim lparcelas As Integer
+Dim CountLine As Integer
+Dim LiMensagensID As ListItem
+Dim VersaoWin  As String
+Dim TotalPedido As Double
+Dim TotalIPI As Double
+Dim VendaDePecas As Boolean
+Dim IDPedido As Long
+Dim txtTelefones As String
+Dim axCFOP As String
+Dim axCreditoICMS As Double
+Dim TextoCredito As String
+Dim IDNota As Long
+Dim IDCliente As Long
+Dim IDObra As Long
+Dim vrtIDOrcamento As Long
+Dim CaminhoNFe As String
+Dim CaminhoNFeRetorno As String
+Dim FlagStatus As Boolean
+Dim FlagCancelada As Boolean
+Dim Resultado As String
+Dim Number As Long
+Dim ProtocoloCancelada As String
+Dim RespostaCancelada As String
+Dim ChaveNFeCancelada As String
+Dim ChaveEventoCancelada As String
+Dim DataEventoCancelada As String
+Dim HoraAtual As String
+
+
+
+
+
+Private Sub SCalculaTotalProduto()
+        txtValorTotalProduto.Text = Format(CDbl(txtQuantidadeProduto.Text) * CDbl(txtValorUnitarioProduto) - CDbl(txtValorDescontoProduto), cMaskCurrency)
+End Sub
+Private Sub SLimparDadosClientes()
+            txtRazaoSocialCliente.Text = vbNullString
+            txtInscricaoEstadualCliente.Text = vbNullString
+            txtInscricaoSuframaCliente.Text = vbNullString
+            txtEmailCliente.Text = vbNullString
+            txtLogradouroCliente.Text = vbNullString
+            txtNumeroCliente.Text = vbNullString
+            txtComplementoCliente.Text = vbNullString
+            txtBairroCliente.Text = vbNullString
+            txtBairroCliente.Text = vbNullString
+            MaskCepCliente.Text = vbNullString
+            txtTelefoneCliente.Text = vbNullString
+            txtCidadeCliente.Text = vbNullString
+            txtEstadoCliente.Text = vbNullString
+            txtPaisCliente.Text = vbNullString
+End Sub
+
+Private Sub SDadosClientes()
+         Dim rstCliente As New ADODB.Recordset
+         Dim cmdCliente As New ADODB.Command
+         
+         Set cmdCliente.ActiveConnection = CnnConexao
+             cmdCliente.CommandText = "SP_ReturnCadastroClientesPorCNPJ"
+         Set rstCliente = cmdCliente.Execute(, txtCNPJCliente.Text, adCmdStoredProc)
+         With rstCliente
+                If .RecordCount > 0 Then
+                    IDCliente = !ID_Cliente
+                    txtCNPJCliente.Text = IIf(IsNull(!CNPJ), vbNullString, !CNPJ)
+                    txtRazaoSocialCliente.Text = IIf(IsNull(!Nome), vbNullString, !Nome)
+                    txtInscricaoEstadualCliente.Text = IIf(IsNull(!InscricaoEstadual), vbNullString, !InscricaoEstadual)
+                    txtInscricaoSuframaCliente.Text = vbNullString
+                    txtEmailCliente.Text = IIf(IsNull(!Email), vbNullString, !Email)
+                    txtLogradouroCliente.Text = IIf(IsNull(!Endereco), vbNullString, !Endereco)
+                    txtNumeroCliente.Text = IIf(IsNull(!numero), vbNullString, !numero)
+                    txtComplementoCliente.Text = IIf(IsNull(!Complemento), vbNullString, !Complemento)
+                    txtBairroCliente.Text = IIf(IsNull(!Bairro), vbNullString, !Bairro)
+                    MaskCepCliente.Text = IIf(IsNull(!Cep), vbNullString, !Cep)
+                    txtTelefoneCliente.Text = IIf(IsNull(!Telefone), vbNullString, !Telefone)
+                    txtCidadeCliente.Text = IIf(IsNull(!Cidade), vbNullString, !Cidade)
+                    txtEstadoCliente.Text = IIf(IsNull(!Estado), vbNullString, !Estado)
+                    txtPaisCliente.Text = "BRASIL"
+                Else
+                      S_ErroBox "Cliente não cadastrado...", _
+                                "Informe um cliente cadastrado..", _
+                                "Validação de Campos."
+                End If
+         End With
+End Sub
+Private Sub SLimparDadosProdutos()
+        txtLinha.Text = vbNullString
+        txtProduto.Text = vbNullString
+        txtDescricaoProduto.Text = vbNullString
+        CboCFOP.ID = 0
+        txtUnidadeComercial.Text = vbNullString
+        txtNCM.Text = vbNullString
+        txtValorDescontoProduto.Text = 0
+        txtQuantidadeProduto.Text = vbNullString
+        txtValorUnitarioProduto.Text = vbNullString
+        txtValorDescontoProduto.Text = vbNullString
+        txtValorTotalProduto.Text = vbNullString
+       
+End Sub
+Private Sub SDadosProdutos()
+         Dim rstProduto As New ADODB.Recordset
+         Dim cmdProduto As New ADODB.Command
+         
+         Set cmdProduto.ActiveConnection = CnnConexao
+             cmdProduto.CommandText = "SP_ReturnDadosProduto"
+         Set rstProduto = cmdProduto.Execute(, txtProduto.Text, adCmdStoredProc)
+         With rstProduto
+                If .RecordCount > 0 Then
+                    txtDescricaoProduto.Text = IIf(IsNull(!DescricaoResumida), vbNullString, !DescricaoResumida)
+                    txtUnidadeComercial.Text = IIf(IsNull(!Sigla), vbNullString, !Sigla)
+                    txtNCM.Text = IIf(IsNull(!NCM), vbNullString, !NCM)
+                    txtValorUnitarioProduto = IIf(IsNull(!ValorVenda), 0, Format(!ValorVenda, cMaskCurrency))
+                    txtValorDescontoProduto.Text = 0
+                    If CboTipoOperacao.Text = "1 - Saida" Then
+                       CboCFOP.ID = 341
+                    Else
+                       CboCFOP.ID = 69
+                    End If
+                Else
+                    S_ErroBox "Equipamento não foi encontrado.", _
+                              "Informe um codigo de Equipamento valido.", _
+                              "Validação de dados."
+                    txtProduto.SetFocus
+                End If
+         End With
+End Sub
+Private Sub STitleProdutos()
+        With MSHFlexGridProdutos
+             .Clear: .Rows = 2: .Cols = 10: .Row = 0
+             .Col = 0: .ColWidth(0) = 0
+             .Col = 1: .Text = "Código": .ColWidth(1) = 1500: .ColAlignment(1) = flexAlignLeftCenter
+             .Col = 2: .Text = "Descrição": .ColWidth(2) = 5200: .ColAlignment(2) = flexAlignLeftCenter
+             .Col = 3: .Text = "Unid.": .ColWidth(3) = 800: .ColAlignment(3) = flexAlignLeftCenter
+             .Col = 4: .Text = "CFOP": .ColWidth(4) = 800: .ColAlignment(4) = flexAlignLeftCenter
+             .Col = 5: .Text = "NCM": .ColWidth(5) = 1000: .ColAlignment(5) = flexAlignLeftCenter
+             .Col = 6: .Text = "Qtde": .ColWidth(6) = 800: .ColAlignment(6) = flexAlignRightCenter
+             .Col = 7: .Text = "Unitário": .ColWidth(7) = 1200: .ColAlignment(7) = flexAlignRightCenter
+             .Col = 8: .Text = "Desconto": .ColWidth(8) = 1200: .ColAlignment(8) = flexAlignRightCenter
+             .Col = 9: .Text = "Total": .ColWidth(9) = 1200: .ColAlignment(9) = flexAlignRightCenter
+             .Row = 1: .Col = 2
+         End With
+End Sub
+Private Sub STitleDuplicatas()
+        With MSHFlexGridDuplicatas
+             .Clear: .Rows = 2: .Cols = 4: .Row = 0
+             .Col = 0: .ColWidth(0) = 0
+             .Col = 1: .Text = "Numero Duplicata": .ColWidth(1) = 3220: .ColAlignment(1) = flexAlignLeftCenter
+             .Col = 2: .Text = "Vencimento": .ColWidth(2) = 3250: .ColAlignment(2) = flexAlignLeftCenter
+             .Col = 3: .Text = "Valor.": .ColWidth(3) = 3500: .ColAlignment(3) = flexAlignLeftCenter
+             .Row = 1: .Col = 2
+         End With
+End Sub
+
+Private Sub SIncluirProduto()
+        If Not FNotas("NCM") Then GoTo GoSToSaveProduto
+        If Not FNotas("Produto") Then GoTo GoSToSaveProduto
+        If Not FNotas("CFOP") Then GoTo GoSToSaveProduto
+        If Not FNotas("Unidade") Then GoTo GoSToSaveProduto
+        If Not FNotas("Quantidade") Then GoTo GoSToSaveProduto
+        If Not FNotas("ValorUnitario") Then GoTo GoSToSaveProduto
+        If Not FNotas("Desconto") Then GoTo GoSToSaveProduto
+        If Not FNotas("ValorTotal") Then GoTo GoSToSaveProduto
+
+        If txtLinha.Text <> vbNullString Then MSHFlexGridProdutos.RemoveItem txtLinha.Text
+         With MSHFlexGridProdutos
+         
+                .TextMatrix(.Rows - 1, 0) = 0
+                .TextMatrix(.Rows - 1, 1) = IIf(IsNull(txtProduto.Text), vbNullString, txtProduto.Text)
+                .TextMatrix(.Rows - 1, 2) = IIf(IsNull(txtDescricaoProduto.Text), vbNullString, txtDescricaoProduto.Text)
+                .TextMatrix(.Rows - 1, 3) = IIf(IsNull(txtUnidadeComercial.Text), vbNullString, txtUnidadeComercial.Text)
+                .TextMatrix(.Rows - 1, 4) = IIf(IsNull(CboCFOP.Text), vbNullString, CboCFOP.Text)
+                .TextMatrix(.Rows - 1, 5) = IIf(IsNull(txtNCM.Text), vbNullString, txtNCM.Text)
+                .TextMatrix(.Rows - 1, 6) = IIf(IsNull(txtQuantidadeProduto.Text), 0, txtQuantidadeProduto.Text)
+                .TextMatrix(.Rows - 1, 7) = Format(IIf(IsNull(txtValorUnitarioProduto.Text), 0, txtValorUnitarioProduto.Text), cMaskCurrency)
+                .TextMatrix(.Rows - 1, 8) = Format(IIf(IsNull(txtValorDescontoProduto.Text), 0, txtValorDescontoProduto.Text), cMaskCurrency)
+                .TextMatrix(.Rows - 1, 9) = Format(IIf(IsNull(txtValorTotalProduto.Text), 0, txtValorTotalProduto.Text), cMaskCurrency)
+                
+                .AddItem vbNullString
+         
+         End With
+         SCalculoNota
+         SLimparDadosProdutos
+         
+GoSToSaveProduto:
+         S_EndOFMessage
+End Sub
+Private Sub SRemoverProduto()
+        If txtLinha.Text = vbNullString Then
+            S_ErroBox "Para Excluir um Equipamento, clique na grid para carregar o Equipamento.", _
+                      "Depois Clique em Remover.", _
+                      "Validação de dados."
+            Exit Sub
+        End If
+        
+        If MsgBox("Deseja realmente Excluir este Equipamento?", _
+                  vbInformation + vbYesNo + IIf(IniToShowNotStandard, vbDefaultButton1, vbDefaultButton2), _
+                  "Exclusão do Equipamento...") = vbNo Then GoTo GoSToCancelarNFeProduto
+                  
+        If txtLinha.Text <> vbNullString Then MSHFlexGridProdutos.RemoveItem txtLinha.Text
+        SCalculoNota
+        SLimparDadosProdutos
+        
+GoSToCancelarNFeProduto:
+
+End Sub
+
+Private Sub SCalculoNota()
+          Dim pContadorLoop As Currency
+
+          txtTotalNota.Text = "0,00"
+          With MSHFlexGridProdutos
+                For pContadorLoop = 1 To .Rows - 1
+                     If .TextMatrix(pContadorLoop, 9) <> "" Then txtTotalNota.Text = CDbl(txtTotalNota.Text) + CDbl(.TextMatrix(pContadorLoop, 9))
+                Next
+          End With
+          txtTotalProdutos.Text = Format(txtTotalNota.Text, cMaskCurrency)
+          txtTotalNota.Text = Format(txtTotalNota.Text, cMaskCurrency)
+          
+          S_EndOFMessage
+End Sub
+
+Private Function FNotas(argFields As String)
+        Dim Flag As Boolean
+        Let Flag = True
+        Dim SimplesRemessa As Boolean
+
+        Select Case argFields
+               Case "Cancelada"
+                    If FlagCancelada Then
+                         S_ErroBox "Nota Fiscal cancelada.", _
+                                  "Não pode ser alterada.", _
+                                  "Validação de dados."
+                         Flag = False
+                    End If
+               Case "TipoOperacao"
+                     If CboTipoOperacao.ID = 0 Then
+                        S_ErroBox "Tipo Operação não pode ficar em branco.", _
+                                  "Informe o Tipo de Operação.", _
+                                  "Validação de dados."
+                         Flag = False
+                    End If
+               Case "TipoOperacaoDestino"
+                    If cboTipoOperacaoDestino.ID = 0 Then
+                        S_ErroBox "Tipo Operação (Destino) não pode ficar em branco.", _
+                                  "Informe o Tipo de Operação (Destino).", _
+                                  "Validação de dados."
+                         Flag = False
+                    End If
+               
+               Case "Status"
+                    If FlagStatus Then
+                        S_ErroBox "Nota Fiscal já autorizada.", _
+                                  "Não pode ser alterada.", _
+                                  "Validação de dados."
+                         Flag = False
+                    End If
+               Case "CaminhoNFe"
+                    If Dir$(CaminhoNFe) = "" Then
+                        S_ErroBox " A pasta para gerar o arquivo de transmissão não foi encontrada nesta maquina.", _
+                                  "Entrar em contato com o Suporte Tecnico.", _
+                                  "Validação de dados."
+                       Flag = False
+                    End If
+               Case "Data"
+                    If actDataEmissao.Text = vbNullString Then
+                       S_ErroBox "Não foi informado a data da requisição.", _
+                                 "É necessário informar a data da requisição.", _
+                                 "Validação de dados."
+                       Flag = False
+                    End If
+               Case "DataVencimento"
+                    SimplesRemessa = InStr(1, CboNaturezaOperacao.Text, "REMESSA")
+
+'                   S_ErroBox "Não foi informado a data de Vencimento da Nota.", _
+'                             "É necessário informar pelo menos uma data de Vencimento.", _
+'                             "Validação de dados."
+'                       Flag = False
+     
+               Case "Cliente"
+                    If IDCliente = 0 Then
+                       S_ErroBox "Cliente não informado.", _
+                                 "Verifique os dados do cliente.", _
+                                 "Validação de dados."
+                       Let Flag = False
+                    End If
+                    If txtCNPJCliente.Text = vbNullString Or txtRazaoSocialCliente.Text = vbNullString Or txtInscricaoEstadualCliente.Text = vbNullString Or _
+                       txtLogradouroCliente.Text = vbNullString Or txtNumeroCliente.Text = vbNullString Or txtBairroCliente.Text = vbNullString Or _
+                       MaskCepCliente.Text = vbNullString Or txtCidadeCliente.Text = vbNullString Or txtEstadoCliente.Text = vbNullString Then
+                       S_ErroBox "Há dados obrigatorios do Cliente que não foram informados.", _
+                                 "Verifique os dados do cliente. Altere no cadastro de clientes.", _
+                                 "Validação de dados."
+                       Let Flag = False
+                    
+                    
+                    
+                    End If
+               Case "NaturezaOperacao"
+                    If CboNaturezaOperacao.ID = 0 Then
+                       S_ErroBox "Natureza de Operação não informada.", _
+                                 "Informe a Natureza de Operação.", _
+                                 "Validação de dados."
+                       Let Flag = False
+                    End If
+               Case "NCM"
+                    If Trim(txtNCM.Text) = vbNullString Then
+                        S_ErroBox "NCM em Branco...", _
+                                  "O campo NCM não pode ficar vazio...", _
+                                  "Validação de Campos."
+                        Flag = False
+                    End If
+                   Dim rstNCM As New ADODB.Recordset
+                   Dim cmdNCM As New ADODB.Command
+                    
+                    Set cmdNCM.ActiveConnection = CnnConexao
+                        cmdNCM.CommandText = "SP_ReturnNCM"
+                    Set rstNCM = cmdNCM.Execute(, txtNCM.Text, adCmdStoredProc)
+                    With rstNCM
+                         If .RecordCount = 0 Then
+                                S_ErroBox "NCM não encontrado...", _
+                                          "Informe um NCM valido...", _
+                                          "Validação de Campos."
+                                Flag = False
+                         End If
+                    End With
+                 Case "GradeProdutos"
+                      Dim CountDetalhes As Integer
+                      With MSHFlexGridProdutos
+                           Flag = False
+                           For CountDetalhes = 1 To .Rows - 1
+                               If Trim(.TextMatrix(CountDetalhes, 1)) <> vbNullString Then
+                                  Flag = True
+                                  Exit For
+                               End If
+                           Next
+                           For CountDetalhes = 1 To .Rows - 1
+                               If Trim(.TextMatrix(CountDetalhes, 1)) <> vbNullString Then
+                                  
+                                  If Trim(.TextMatrix(CountDetalhes, 2)) = vbNullString Then Flag = False
+                                  If Trim(.TextMatrix(CountDetalhes, 3)) = vbNullString Then Flag = False
+                                  If Trim(.TextMatrix(CountDetalhes, 4)) = vbNullString Then Flag = False
+                                  If Trim(.TextMatrix(CountDetalhes, 5)) = vbNullString Then Flag = False
+                                  If Trim(.TextMatrix(CountDetalhes, 6)) = vbNullString Then Flag = False
+                                  If Trim(.TextMatrix(CountDetalhes, 7)) = vbNullString Then Flag = False
+                                  If Trim(.TextMatrix(CountDetalhes, 8)) = vbNullString Then Flag = False
+                                  If Trim(.TextMatrix(CountDetalhes, 9)) = vbNullString Then Flag = False
+                               End If
+                           Next
+                           If Not Flag Then
+                                S_ErroBox "Há informações em branco na grade de produtos...", _
+                                          "Insira informação valida...", _
+                                          "Validação de Campos."
+                         End If
+                     End With
+        End Select
+
+        If Not Flag Then
+            Select Case argFields
+                   Case "Cancelada": SSTabNotasFiscais.Tab = 0
+                   Case "TipoOperacao": SSTabNotasFiscais.Tab = 0: CboTipoOperacao.SetFocus
+                   Case "TipoOperacaoDestino": SSTabNotasFiscais.Tab = 0: cboTipoOperacaoDestino.SetFocus
+                   Case "Data": SSTabNotasFiscais.Tab = 0: actDataEmissao.SetFocus
+                   Case "Cliente": SSTabNotasFiscais.Tab = 1: txtCNPJCliente.SetFocus
+                   Case "NaturezaOperacao": SSTabNotasFiscais.Tab = 0: CboNaturezaOperacao.SetFocus
+                   Case "Status": SSTabNotasFiscais.Tab = 7
+                   Case "GradeProdutos": SSTabNotasFiscais.Tab = 2
+                  ' Case "DataVencimento": SSTabNotasFiscais.Tab = 1: ActDataVencimento1.SetFocus
+            End Select
+        End If
+
+        FNotas = Flag
+End Function
+Private Sub SCombos()
+          
+            
+        S_Message "Carregando Combos..."
+            Dim rstCombos As New ADODB.Recordset
+            Dim cmdCombos As New ADODB.Command
+    
+            Set cmdCombos.ActiveConnection = CnnConexao
+                cmdCombos.CommandText = "Pesquisa_TipoOperacao"
+            Set rstCombos = cmdCombos.Execute(, , adCmdStoredProc)
+            With rstCombos
+                 If .RecordCount > 0 Then
+                    .MoveFirst
+                    CboTipoOperacao.DataArray = .GetRows(.RecordCount)
+                 End If
+                 .Close
+            End With
+            Set cmdCombos = Nothing
+            Set rstCombos = Nothing
+            
+            Set cmdCombos.ActiveConnection = CnnConexao
+                cmdCombos.CommandText = "Pesquisa_TipoOperacaoDestino"
+            Set rstCombos = cmdCombos.Execute(, , adCmdStoredProc)
+            With rstCombos
+                 If .RecordCount > 0 Then
+                    .MoveFirst
+                    cboTipoOperacaoDestino.DataArray = .GetRows(.RecordCount)
+                 End If
+                 .Close
+            End With
+            Set cmdCombos = Nothing
+            Set rstCombos = Nothing
+            
+            Set cmdCombos.ActiveConnection = CnnConexao
+                cmdCombos.CommandText = "Pesquisa_FinalidadeEmissao"
+            Set rstCombos = cmdCombos.Execute(, , adCmdStoredProc)
+            With rstCombos
+                 If .RecordCount > 0 Then
+                    .MoveFirst
+                    cboFinalidadeEmissao.DataArray = .GetRows(.RecordCount)
+                 End If
+                 .Close
+            End With
+            Set cmdCombos = Nothing
+            Set rstCombos = Nothing
+       
+           Set cmdCombos.ActiveConnection = CnnConexao
+                cmdCombos.CommandText = "Pesquisa_ConsumidorFinal"
+            Set rstCombos = cmdCombos.Execute(, , adCmdStoredProc)
+            With rstCombos
+                 If .RecordCount > 0 Then
+                    .MoveFirst
+                    CboConsumidorFinal.DataArray = .GetRows(.RecordCount)
+                    CboConsumidorFinal.ID = 2
+                 End If
+                 .Close
+            End With
+            Set cmdCombos = Nothing
+            Set rstCombos = Nothing
+       
+            Set cmdCombos.ActiveConnection = CnnConexao
+                cmdCombos.CommandText = "Pesquisa_TipoEmissao"
+            Set rstCombos = cmdCombos.Execute(, , adCmdStoredProc)
+            With rstCombos
+                 If .RecordCount > 0 Then
+                    .MoveFirst
+                    cboTipoEmissao.DataArray = .GetRows(.RecordCount)
+                    cboTipoEmissao.ID = 1
+                 End If
+                 .Close
+            End With
+            Set cmdCombos = Nothing
+            Set rstCombos = Nothing
+            
+            Set cmdCombos.ActiveConnection = CnnConexao
+                cmdCombos.CommandText = "Pesquisa_FormaPagamento"
+            Set rstCombos = cmdCombos.Execute(, , adCmdStoredProc)
+            With rstCombos
+                 If .RecordCount > 0 Then
+                    .MoveFirst
+                    CboFormaPagamento.DataArray = .GetRows(.RecordCount)
+                    CboFormaPagamento.ID = 3
+                 End If
+                 .Close
+            End With
+            Set cmdCombos = Nothing
+            Set rstCombos = Nothing
+            
+            Set cmdCombos.ActiveConnection = CnnConexao
+                cmdCombos.CommandText = "Pesquisa_TipoImpressao"
+            Set rstCombos = cmdCombos.Execute(, , adCmdStoredProc)
+            With rstCombos
+                 If .RecordCount > 0 Then
+                    .MoveFirst
+                    CboImpressaoDanfe.DataArray = .GetRows(.RecordCount)
+                    CboImpressaoDanfe.ID = 1
+                 End If
+                 .Close
+            End With
+            Set cmdCombos = Nothing
+            Set rstCombos = Nothing
+            
+            Set cmdCombos.ActiveConnection = CnnConexao
+                cmdCombos.CommandText = "Pesquisa_ConsumidorFinal"
+            Set rstCombos = cmdCombos.Execute(, , adCmdStoredProc)
+            With rstCombos
+                 If .RecordCount > 0 Then
+                    .MoveFirst
+                    CboConsumidorFinal.DataArray = .GetRows(.RecordCount)
+                    CboConsumidorFinal.ID = 2
+                 End If
+                 .Close
+            End With
+            Set cmdCombos = Nothing
+            Set rstCombos = Nothing
+            
+            Set cmdCombos.ActiveConnection = CnnConexao
+                cmdCombos.CommandText = "Pesquisa_TipoAtendimento"
+            Set rstCombos = cmdCombos.Execute(, , adCmdStoredProc)
+            With rstCombos
+                 If .RecordCount > 0 Then
+                    .MoveFirst
+                    CboTipoAtendimento.DataArray = .GetRows(.RecordCount)
+                    CboTipoAtendimento.ID = 1
+                 End If
+                 .Close
+            End With
+            Set cmdCombos = Nothing
+            Set rstCombos = Nothing
+            
+           Set cmdCombos.ActiveConnection = CnnConexao
+                cmdCombos.CommandText = "Pesquisa_ModalidadeFrete"
+            Set rstCombos = cmdCombos.Execute(, , adCmdStoredProc)
+            With rstCombos
+                 If .RecordCount > 0 Then
+                    .MoveFirst
+                    cboModalidadeFrete.DataArray = .GetRows(.RecordCount)
+                    cboModalidadeFrete.ID = 4
+                 End If
+                 .Close
+            End With
+            Set cmdCombos = Nothing
+            Set rstCombos = Nothing
+            
+            Set cmdCombos.ActiveConnection = CnnConexao
+                cmdCombos.CommandText = "Pesquisa_CFOP"
+            Set rstCombos = cmdCombos.Execute(, , adCmdStoredProc)
+            With rstCombos
+                 If .RecordCount > 0 Then
+                    .MoveFirst
+                    CboCFOP.DataArray = .GetRows(.RecordCount)
+                    CboCFOP.ID = 4
+                 End If
+                 .Close
+            End With
+            Set cmdCombos = Nothing
+            Set rstCombos = Nothing
+            
+            Set cmdCombos.ActiveConnection = CnnConexao
+                cmdCombos.CommandText = "Pesquisa_Transportadoras"
+            Set rstCombos = cmdCombos.Execute(, , adCmdStoredProc)
+            With rstCombos
+                 If .RecordCount > 0 Then
+                    .MoveFirst
+                    cboTransportadora.DataArray = .GetRows(.RecordCount)
+                 End If
+                 .Close
+            End With
+            Set cmdCombos = Nothing
+            Set rstCombos = Nothing
+       
+            Set cmdCombos.ActiveConnection = CnnConexao
+                cmdCombos.CommandText = "Pesquisa_CFOPDescricao"
+            Set rstCombos = cmdCombos.Execute(, , adCmdStoredProc)
+            With rstCombos
+                 If .RecordCount > 0 Then
+                    .MoveFirst
+                    CboNaturezaOperacao.DataArray = .GetRows(.RecordCount)
+                 End If
+                 .Close
+            End With
+            Set cmdCombos = Nothing
+            Set rstCombos = Nothing
+        
+        
+        
+        S_EndOFMessage
+
+End Sub
+
+
+Private Sub SPedidosNotas(Arg As String, Consulta As Boolean)
+         Dim rstViewPedidos As New ADODB.Recordset
+         Dim Cmd As New ADODB.Command
+         Dim NewArgID As Integer
+       
+         If Arg = vbNullString Then
+            S_ErroBox "O numero do Pedido não foi digitado.", "Digite o numero do pedido", "Pesquisa de Pedidos"
+            Exit Sub
+         End If
+         
+         S_Message "Consultando Pedidos..."
+         Set Cmd.ActiveConnection = CnnConexao
+         Cmd.CommandText = "[SP_Return_PedidosVendas]"
+         Set rstViewPedidos = Cmd.Execute(, Array(Arg), adCmdStoredProc)
+         With rstViewPedidos
+              If .RecordCount = 0 Then
+                 S_ErroBox "Pedido não encontrado.", "Digite outro pedido", "Pesquisa de Pedidos"
+                 GoTo GoF_ConsultaPedidos
+              End If
+              'If Not Consulta And !NotaFiscal <> 0 Then
+              '   S_ErroBox "Este Pedido já foi Faturado.", "Digite outro pedido", "Pesquisa de Pedidos"
+              '   GoTo GoF_ConsultaPedidos
+              'End If
+              .MoveLast: .MoveFirst
+              
+              txtRazaoSocialCliente.Text = IIf(IsNull(!Nome), vbNullString, !Nome)
+              IDCliente = !ID_Cliente
+              IDPedido = !ID_PedidoVendas
+              TotalPedido = Format(CDbl(IIf(Trim(!ValorTotal) = vbNullString, "0", !ValorTotal)), cMaskCurrency)
+              txtTotalNota.Text = Format(CDbl(IIf(Trim(!ValorTotal) = vbNullString, "0", !ValorTotal)), cMaskCurrency)
+              txtTotalIcms = 0
+              txtBaseCalculoIcms.Text = 0
+                        
+         End With
+         If Trim(txtRazaoSocialCliente.Text) = vbNullString Then
+            SSTabNotasFiscais.Tab = 1
+            txtCNPJCliente.SetFocus
+         Else
+           SSTabNotasFiscais.Tab = 0
+           CboNaturezaOperacao.SetFocus
+         End If
+GoF_ConsultaPedidos:
+                S_EndOFMessage
+End Sub
+
+Private Sub SAlterarCFOPProdutos()
+        Dim CountDetalhes As Integer
+        With MSHFlexGridProdutos
+                For CountDetalhes = 1 To .Rows - 1
+                    If Trim(.TextMatrix(CountDetalhes, 1)) <> vbNullString Then
+                         .TextMatrix(CountDetalhes, 4) = CboNaturezaOperacao.Column(2)
+                    End If
+                Next
+       End With
+End Sub
+
+Private Sub SAlterarCFOPProdutosNotaRetorno()
+        If CboNaturezaOperacao.ID = 69 Then
+             Dim CountDetalhes As Integer
+             With MSHFlexGridProdutos
+                     For CountDetalhes = 1 To .Rows - 1
+                         If Trim(.TextMatrix(CountDetalhes, 1)) <> vbNullString Then
+                              .TextMatrix(CountDetalhes, 4) = "1554"
+                         End If
+                     Next
+             End With
+       End If
+End Sub
+Private Sub SToLastRegister()
+        F_NavigateRegister rstNotas, MOVE_LAST, Me
+        Stoload
+End Sub
+
+Private Sub SToNextRegister()
+        F_NavigateRegister rstNotas, MOVE_NEXT, Me
+        Stoload
+End Sub
+               
+Private Sub SToPreviousRegister()
+        F_NavigateRegister rstNotas, MOVE_PREVIOUS, Me
+        Stoload
+End Sub
+               
+Private Sub SToFirstRegister()
+        F_NavigateRegister rstNotas, MOVE_FIRST, Me
+        Stoload
+End Sub
+       
+Private Sub SToSearch()
+          With ToolsSensitiveSearchNFe
+                .PassVarWhoForm = Me.Name
+                .PassVarWhoField = "NFe"
+                .Show
+          End With
+          S_EndOFMessage
+End Sub
+
+Private Sub SToCancelarNFe()
+        On Error GoTo ErrorCancelarNFe
+
+        If Trim(TxtNumeroNFe.Text) = vbNullString Then
+           S_ErroBox "Não há numero da NFe...", _
+                     "Para poder cancelar é necessário que o numero da Nota Fiscal esteja ativo em tela.", _
+                     "Cancelamento não pode ser efetuado..."
+           GoTo GoSToCancelarNFe
+        End If
+        If LblChave.Caption = vbNullString Then
+                S_ErroBox "Nota Fiscal não autorizada, não pode ser cancelada.", _
+                          "Só é possivel cancelar uma Nota autorizada.", _
+                          "Validação de dados."
+                Exit Sub
+        End If
+        If FlagCancelada Then
+                S_ErroBox "Nota Fiscal já cancelada. .", _
+                          "Verifique a Nota Fiscal que deseja cancelar.", _
+                          "Validação de dados."
+                Exit Sub
+        End If
+        If Format(actDataEmissao.Text, "yyyymmdd") - Format(Date, "yyyymmdd") > 1 Then
+               S_ErroBox "Nota Fiscal emitida a mais de 24 horas, não pode ser cancelada.", _
+                          "Só é possivel cancelar uma nota emitida a menos de 24 horas.", _
+                          "Validação de dados."
+                Exit Sub
+        End If
+
+        
+        If MsgBox("Deseja realmente Cancelar esta Nota Fiscal ?", _
+                  vbInformation + vbYesNo + IIf(IniToShowNotStandard, vbDefaultButton1, vbDefaultButton2), _
+                  "Pedido de Exclusão...") = vbNo Then GoTo GoSToCancelarNFe
+
+        ProtocoloCancelada = vbNullString
+        RespostaCancelada = vbNullString
+        ChaveNFeCancelada = vbNullString
+        ChaveEventoCancelada = vbNullString
+        DataEventoCancelada = vbNullString
+       
+       ' CaminhoNFe = "C:\VB6\Fontes\Locacao\Lider\Nfe\"
+        HoraAtual = Format(time, "Long Time")
+        Number = FreeFile
+        Resultado = Dir$(CaminhoNFe & "NF" & TxtNumeroNFe.Text & ".txt")
+        If Resultado <> "" Then Kill CaminhoNFe & "*.txt"
+        Open CaminhoNFe & "NF" & TxtNumeroNFe.Text & ".txt" For Append As #Number
+        
+        Print #Number, "EVENTO|1|"       '
+        Print #Number, "A|1.00|CANCELAMENTO|"
+        Print #Number, "B|35|1|" & F_OnlyNumbers(LblChave.Caption) & "|" & Format(Date, "yyyy-mm-dd") & "|" & HoraAtual & "|-03:00|110111|1|"
+        Print #Number, "C02|" & F_OnlyNumbers(rstEmpresa!CNPJ) & "|"
+        Print #Number, "E|Cancelamento|" & LblProtocolo.Caption & "|Erro de Digitacao|"
+       'Print #Number, ""
+       'Print #Number, "RP|143160000511781|135|Evento registrado e vinculado a NF-e - Cancelamento|43160407364617000135550000000095151000095155|1101114316040736461700013555000000009515100009515501|2016-04-12T17:52:18-03:00|"
+        Close #Number
+                   
+        LblProtocoloCancelamento.Visible = True
+        LabelProtocoloCancelamento.Visible = True
+        FRetornoNFe TxtNumeroNFe.Text, True
+       
+        If FlagCancelada Then
+            CnnConexao.Execute "Update Faturamento_NotasFiscais  " & _
+                               "set FlagCancelada = " & FlagCancelada & _
+                               ",   DataCancelada = '" & Date & "'" & _
+                               ",   ProtocoloCancelada  = '" & ProtocoloCancelada & "'" & _
+                               ",   RespostaCancelada  = '" & RespostaCancelada & "'" & _
+                               ",   ChaveNFeCancelada  = '" & ChaveNFeCancelada & "'" & _
+                               ",   ChaveEventoCancelada = '" & ChaveEventoCancelada & "'" & _
+                               ",   DataEventoCancelada =  '" & DataEventoCancelada & "'" & _
+                               ",   UsuarioCancelada = '" & NomeUsuario & "'" & _
+                               "    Where ID_NotaFiscal =  " & IDNota
+
+        End If
+        
+             '  MsgBox "Cancelamento da Nota feito com sucesso...", vbOKOnly, "Cancelamento de Nota Fiscal"
+
+       
+
+GoSToCancelarNFe:
+        S_EndOFMessage
+        Exit Sub
+ErrorCancelarNFe:
+        S_ErroBox "Problemas no Cancelamento da Nota Fiscal.", _
+                  "Entre em contato com o suporte técnico.", _
+                  "Validação de dados."
+End Sub
+
+Private Sub SLastLine(aGrade As MSHFlexGrid)
+        Let CountLine = 0
+        aGrade.SetFocus
+End Sub
+Private Sub SValorDuplicata(argValue As Currency)
+
+        S_ToDivideInLine F_ValueExtensive(CDbl(argValue)), 80
+        ExtensoOne = UCase(pExtensiveLineOne)
+        ExtensoTwo = UCase(pExtensiveLineTwo)
+        
+End Sub
+
+
+Private Sub StoReport()
+        Dim Busca As String
+        
+        S_Message "Ativando Impressão de Notas Fiscais..."
+        If TxtNumeroNFe.Text = vbNullString Then
+            Busca = InputBox("Informe o Numero da Nota Fiscal a Imprimir...", "Busca Pelo Numero da Nota Fiscal...")
+        Else
+            Busca = TxtNumeroNFe.Text
+        End If
+        If Trim(Busca) <> vbNullString Then
+           If rstNotas.RecordCount > 0 Then rstNotas.MoveFirst
+           rstNotas.Find "NotaFiscal = '" & F_Zero(Trim(Busca), 5) & "'"
+           If Not rstNotas.EOF Then
+                      'Recuperar telefone e contatos
+                       Dim CountTable As Long
+                      
+                       S_Message "Carregando View do Relatório..."
+                       Set pCrystalReport = pCrystalApplication.OpenReport(IniPathStructureReport & "rptNotasFiscais.rpt")
+                       Set pCrystalDatabase = pCrystalReport.DataBase
+                       Set pCrystalDatabaseTables = pCrystalDatabase.Tables
+
+                       S_Message "Parametros redefinidos pelo sistema..."
+                       S_ImpPreview
+                        
+                       S_Message "Verificando localização da base de dados..."
+                       For Each pCrystalDatabaseTable In pCrystalReport.DataBase.Tables
+                            pCrystalDatabaseTable.Location = IniPathDataBase
+                       Next
+                        
+                       pCrystalReport.RecordSelectionFormula = "{Faturamento_NotasFiscais.FlagExclusao}=False  and {Faturamento_NotasFiscais.NotaFiscal} = '" & F_Zero(Busca, 5) & "'"
+                       ToolsIimpression.CRViewerRelatorios.ReportSource = pCrystalReport
+                       ToolsIimpression.CRViewerRelatorios.ViewReport
+                       ToolsIimpression.SetFocus
+                       Set pCrystalReport = Nothing
+                       Set pCrystalDatabase = Nothing
+                       Set pCrystalDatabaseTables = Nothing
+                       Set pCrystalSubReport = Nothing
+
+           Else
+              S_ErroBox "Nada foi encontrado...", "Nenhum registro que satisfaça pela condição informada.", "Busca sem sucesso..."
+           End If
+        End If
+        S_EndOFMessage
+End Sub
+
+Private Sub Stoload()
+          On Error GoTo errSToLoad
+
+         Dim rstItens As New ADODB.Recordset
+         Dim i As Integer
+         Dim rstConsulta As New ADODB.Recordset
+         Dim CmdConsulta As New ADODB.Command
+         
+         SToNew
+
+         If rstNotas.RecordCount = 0 Then GoTo GoSToLoad
+         With rstNotas
+              IDNota = !ID_NotaFiscal
+              If Not IsNull(!NotaFiscal) Then TxtNumeroNFe.Text = !NotaFiscal
+              If Not IsNull(!serie) Then txtSerie.Text = !serie
+              If Not IsNull(!DataEmissao) Then actDataEmissao.Text = !DataEmissao
+              If Not IsNull(!HoraEmissao) Then txtHoraEmissao.Text = !HoraEmissao
+              If Not IsNull(!DataSaida) Then ActDataSaida.Text = !DataSaida
+              If Not IsNull(!HoraSaida) Then txtHoraSaida.Text = !HoraSaida
+              If Not IsNull(!Contrato) Then TxtContrato.Text = !Contrato
+              If Not IsNull(!ID_Cliente) Then IDCliente = !ID_Cliente
+              If Not IsNull(!ID_TipoOperacao) Then CboTipoOperacao.ID = !ID_TipoOperacao
+              If Not IsNull(!ID_TipoOperacaoDestino) Then cboTipoOperacaoDestino.ID = !ID_TipoOperacaoDestino
+              If Not IsNull(!ID_FinalidadeEmissao) Then cboFinalidadeEmissao.ID = !ID_FinalidadeEmissao
+              If Not IsNull(!ID_TipoEmissao) Then cboTipoEmissao.ID = !ID_TipoEmissao
+              If Not IsNull(!ID_ImpressaoDanfe) Then CboImpressaoDanfe.ID = !ID_ImpressaoDanfe
+              If Not IsNull(!ID_FormaPagamento) Then CboFormaPagamento.ID = !ID_FormaPagamento
+              If Not IsNull(!ID_ConsumidorFinal) Then CboConsumidorFinal.ID = !ID_ConsumidorFinal
+              If Not IsNull(!ID_TipoAtendimento) Then CboTipoAtendimento.ID = !ID_TipoAtendimento
+              If Not IsNull(!ID_NaturezaOperacao) Then CboNaturezaOperacao.ID = !ID_NaturezaOperacao
+              If Not IsNull(!ID_Pedido) Then IDPedido = !ID_Pedido
+              If Not IsNull(!ID_Transportadora) Then cboTransportadora.ID = !ID_Transportadora
+              If Not IsNull(!BaseCalculoIcms) Then txtBaseCalculoIcms.Text = Format(!BaseCalculoIcms, cMaskCurrency)
+              If Not IsNull(!TotalIcms) Then txtTotalIcms.Text = Format(!TotalIcms, cMaskCurrency)
+              If Not IsNull(!BaseCalculoST) Then txtBaseCalculoST.Text = Format(!BaseCalculoST, cMaskCurrency)
+              If Not IsNull(!IcmsST) Then txtIcmsST.Text = Format(!IcmsST, cMaskCurrency)
+              If Not IsNull(!TotalIS) Then txtTotalIS.Text = Format(!TotalIS, cMaskCurrency)
+              If Not IsNull(!TotalIPI) Then txtTotalIPI.Text = Format(!TotalIPI, cMaskCurrency)
+              If Not IsNull(!TotalPIS) Then txtTotalPIS.Text = Format(!TotalPIS, cMaskCurrency)
+              If Not IsNull(!TotalCofins) Then txtTotalCofins.Text = Format(!TotalCofins, cMaskCurrency)
+              If Not IsNull(!TotalFrete) Then txtTotalFrete.Text = Format(!TotalFrete, cMaskCurrency)
+              If Not IsNull(!TotalSeguro) Then txtTotalSeguro.Text = Format(!TotalSeguro, cMaskCurrency)
+              If Not IsNull(!TotalDesconto) Then txtTotalDesconto.Text = Format(!TotalDesconto, cMaskCurrency)
+              If Not IsNull(!TotalOutrasDespesas) Then txtTotalOutrasDespesas.Text = Format(!TotalOutrasDespesas, cMaskCurrency)
+              If Not IsNull(!TotalBaseISSQN) Then txtTotalBaseISSQN.Text = Format(!TotalBaseISSQN, cMaskCurrency)
+              If Not IsNull(!TotalISSQN) Then txtTotalISSQN.Text = Format(!TotalISSQN, cMaskCurrency)
+              If Not IsNull(!TotalProdutos) Then txtTotalProdutos.Text = Format(!TotalProdutos, cMaskCurrency)
+              If Not IsNull(!TotalDaNota) Then txtTotalNota.Text = Format(!TotalDaNota, cMaskCurrency)
+              If Not IsNull(!ID_ModalidadeFrete) Then cboModalidadeFrete.ID = !ID_ModalidadeFrete
+              If Not IsNull(!PlacaVeiculo) Then txtPlacaVeiculo.Text = !PlacaVeiculo
+              If Not IsNull(!EstadoTransportadora) Then txtEstadoTransportadora.Text = !EstadoTransportadora
+              If Not IsNull(!CodigoANTT) Then txtCodigoANTT.Text = !CodigoANTT
+              If Not IsNull(!QuantidadeVolumes) Then txtQuantidadeVolumes.Text = !QuantidadeVolumes
+              If Not IsNull(!Especie) Then txtEspecie.Text = !Especie
+              If Not IsNull(!Marca) Then txtMarca.Text = !Marca
+              If Not IsNull(!Numeracao) Then txtNumeracao.Text = !Numeracao
+              If Not IsNull(!PesoLiquido) Then txtPesoLiquido.Text = !PesoLiquido
+              If Not IsNull(!PesoBruto) Then txtPesoBruto.Text = !PesoBruto
+              If Not IsNull(!NumeroFatura) Then txtNumeroFatura.Text = !NumeroFatura
+              If Not IsNull(!ValorOriginalFatura) Then txtValorOriginalFatura.Text = Format(!ValorOriginalFatura, cMaskCurrency)
+              If Not IsNull(!ValorDescontoFatura) Then txtValorDescontoFatura.Text = Format(!ValorDescontoFatura, cMaskCurrency)
+              If Not IsNull(!ValorLiquidoFatura) Then txtValorLiquidoFatura.Text = Format(!ValorLiquidoFatura, cMaskCurrency)
+              If Not IsNull(!InformacoesComplementaresContribuinte) Then txtInformacoesComplementaresContribuinte.Text = !InformacoesComplementaresContribuinte
+              If Not IsNull(!InformacoesComplementaresFisco) Then txtInformacoesComplementaresFisco.Text = !InformacoesComplementaresFisco
+              If Not IsNull(!Status) Then LblStatus.Caption = IIf(!FlagCancelada, "NOTA FISCAL CANCELADA", !Status)
+              If Not IsNull(!Protocolo) Then LblProtocolo.Caption = !Protocolo
+              If Not IsNull(!Chave) Then LblChave.Caption = !Chave
+              If Not IsNull(!FlagStatus) Then FlagStatus = !FlagStatus
+              If Not IsNull(!FlagCancelada) Then FlagCancelada = !FlagCancelada
+              
+              
+         End With
+         
+         'Carregar itens da Nota
+         Set CmdConsulta.ActiveConnection = CnnConexao
+             CmdConsulta.CommandText = "SP_ReturnNotasFiscaisItens"
+         Set rstConsulta = CmdConsulta.Execute(, IDNota, adCmdStoredProc)
+         STitleProdutos
+         With rstConsulta
+              If rstConsulta.RecordCount > 0 Then
+                   .MoveLast: .MoveFirst
+                   Do While Not .EOF
+                            MSHFlexGridProdutos.TextMatrix(MSHFlexGridProdutos.Rows - 1, 0) = !ID_NotaFiscalitem
+                            MSHFlexGridProdutos.TextMatrix(MSHFlexGridProdutos.Rows - 1, 1) = IIf(IsNull(!Codigo), vbNullString, !Codigo)
+                            MSHFlexGridProdutos.TextMatrix(MSHFlexGridProdutos.Rows - 1, 2) = IIf(IsNull(!Descricao), vbNullString, !Descricao)
+                            MSHFlexGridProdutos.TextMatrix(MSHFlexGridProdutos.Rows - 1, 3) = IIf(IsNull(!Unidade), vbNullString, !Unidade)
+                            MSHFlexGridProdutos.TextMatrix(MSHFlexGridProdutos.Rows - 1, 4) = IIf(IsNull(!CFOP), vbNullString, !CFOP)
+                            MSHFlexGridProdutos.TextMatrix(MSHFlexGridProdutos.Rows - 1, 5) = IIf(IsNull(!NCM), vbNullString, !NCM)
+                            MSHFlexGridProdutos.TextMatrix(MSHFlexGridProdutos.Rows - 1, 6) = IIf(IsNull(!Quantidade), 0, !Quantidade)
+                            MSHFlexGridProdutos.TextMatrix(MSHFlexGridProdutos.Rows - 1, 7) = Format(IIf(IsNull(!Valor), 0, !Valor), cMaskCurrency)
+                            MSHFlexGridProdutos.TextMatrix(MSHFlexGridProdutos.Rows - 1, 8) = Format(IIf(IsNull(!Desconto), 0, !Desconto), cMaskCurrency)
+                            MSHFlexGridProdutos.TextMatrix(MSHFlexGridProdutos.Rows - 1, 9) = Format(IIf(IsNull(!ValorTotal), 0, !ValorTotal), cMaskCurrency)
+                            .MoveNext
+                            MSHFlexGridProdutos.AddItem vbNullString
+                   Loop
+              End If
+              .Close
+              Set rstConsulta = Nothing
+              Set CmdConsulta = Nothing
+         End With
+         
+
+GoSToLoad:
+         S_EndOFMessage
+
+errSToLoad:
+         Exit Sub
+End Sub
+
+
+Private Sub SToSave()
+          'On Error GoTo errGoSToSave
+
+          Dim CountDetalhes As Integer
+          Dim CountLine As Integer
+          Dim axIDmovimentacao As Long
+          Dim NewNumberNotaFiscal As Long
+          
+           S_Message "Consistindo dos dados para gravação..."
+                If Not FNotas("Cancelada") Then GoTo GoSToSave
+                If Not FNotas("Status") Then GoTo GoSToSave
+                If Not FNotas("TipoOperacao") Then GoTo GoSToSave
+                If Not FNotas("TipoOperacaoDestino") Then GoTo GoSToSave
+                If Not FNotas("Data") Then GoTo GoSToSave
+                If Not FNotas("Cliente") Then GoTo GoSToSave
+                If Not FNotas("Pedido") Then GoTo GoSToSave
+                If Not FNotas("DataVencimento") Then GoTo GoSToSave
+                If Not FNotas("NaturezaOperacao") Then GoTo GoSToSave
+                If Not FNotas("GradeProdutos") Then GoTo GoSToSave
+                
+               'If Not FNotas("CaminhoNFe") Then GoTo GoSToSave
+                If txtValorOriginalFatura.Text = vbNullString Then txtValorOriginalFatura.Text = 0
+                If txtValorDescontoFatura.Text = vbNullString Then txtValorDescontoFatura.Text = 0
+                If txtValorLiquidoFatura.Text = vbNullString Then txtValorLiquidoFatura.Text = 0
+                If txtPesoLiquido.Text = vbNullString Then txtPesoLiquido.Text = 0
+                If txtPesoBruto.Text = vbNullString Then txtPesoBruto.Text = 0
+          
+          If MsgBox("Confirma Emissão da Nota Fiscal?", _
+                       vbInformation + vbYesNo + IIf(IniToShowNotStandard, vbDefaultButton1, vbDefaultButton2), _
+                       "Pedido de Gravação...") = vbNo Then GoTo GoSToSave
+
+
+        CnnConexao.BeginTrans
+                    'Notas Fiscais
+                    Dim axIniNFLastNumberNF As Long
+                    Dim FlagEmitirNFe As Boolean
+                    Dim Alteracao As Boolean
+                    axCreditoICMS = F_ReadINI(App.Path & "\Inicializador.ini", "NF", "CreditoICMS")
+                    FlagEmitirNFe = F_ReadINI(App.Path & "\Inicializador.ini", "NF", "EmitirNFe")
+                    If TxtNumeroNFe.Text = vbNullString Then
+                            Dim rstUltimaNota As New ADODB.Recordset
+                            Dim sqlUltimaNota As String
+                            
+                            Let sqlUltimaNota = "Select * From Vendas_ConfiguracaoFaturamento " & _
+                                                "Where Vendas_ConfiguracaoFaturamento.FlagExclusao=False"
+        
+                           Set rstUltimaNota = CreateObject("ADODB.RecordSet")
+                           Set rstUltimaNota.ActiveConnection = CnnConexao
+                           rstUltimaNota.Open sqlUltimaNota, , adOpenKeyset, adCmdTable
+                     
+                           With rstUltimaNota
+                                If .RecordCount > 0 Then
+                                   .MoveLast: .MoveFirst
+                                   TxtNumeroNFe.Text = Val(!UltimaNota) + 1
+                                   TxtNumeroNFe.Text = F_Zero(Str(TxtNumeroNFe.Text), 5)
+                                   !UltimaNota = TxtNumeroNFe.Text
+                                   .Update
+                                   .Requery
+                                   
+                                End If
+                            End With
+                            Let NewNumberNotaFiscal = TxtNumeroNFe.Text
+                            If rstNotas.RecordCount > 0 Then rstNotas.MoveFirst
+                            rstNotas.Find "NotaFiscal=" & F_Zero(Str(NewNumberNotaFiscal), 5)
+                            If Not rstNotas.EOF Then
+                                      S_ErroBox "A nota " & F_Zero(Str(NewNumberNotaFiscal), 5) & " já existe no banco de dados.", _
+                                                "É necessário informar um numero de nota que não exista.", _
+                                                "Validação de dados."
+                                      Exit Sub
+                            End If
+                           Alteracao = False
+                    Else
+                           Let NewNumberNotaFiscal = TxtNumeroNFe.Text
+                           Alteracao = True
+                    End If
+                    
+          S_Message "Gravando Cabeça"
+               With rstNotas
+                      If txtAutomatico.Text = vbNullString Then
+                          If Not Alteracao Then .AddNew
+                      End If
+                      !NotaFiscal = IIf(Trim(TxtNumeroNFe.Text) = vbNullString, Null, F_Zero(TxtNumeroNFe.Text, 5))
+                      !serie = IIf(Trim(txtSerie.Text) = vbNullString, Null, txtSerie.Text)
+                      !DataEmissao = IIf(Trim(actDataEmissao.Text) = vbNullString, Null, actDataEmissao.Text)
+                      !HoraEmissao = IIf(Trim(txtHoraEmissao.Text) = vbNullString, Null, txtHoraEmissao.Text)
+                      !DataSaida = IIf(Trim(ActDataSaida.Text) = vbNullString, Null, ActDataSaida.Text)
+                      !HoraSaida = IIf(Trim(txtHoraSaida.Text) = vbNullString, Null, txtHoraSaida.Text)
+                      !Contrato = IIf(Trim(TxtContrato.Text) = vbNullString, Null, TxtContrato.Text)
+                      !ID_Cliente = IIf(Trim(IDCliente) = vbNullString, 0, IDCliente)
+                      !ID_TipoOperacao = CboTipoOperacao.ID
+                      !ID_TipoOperacaoDestino = cboTipoOperacaoDestino.ID
+                      !ID_FinalidadeEmissao = cboFinalidadeEmissao.ID
+                      !ID_TipoEmissao = cboTipoEmissao.ID
+                      !ID_ImpressaoDanfe = CboImpressaoDanfe.ID
+                      !ID_FormaPagamento = CboFormaPagamento.ID
+                      !ID_ConsumidorFinal = CboConsumidorFinal.ID
+                      !ID_TipoAtendimento = CboTipoAtendimento.ID
+                      !ID_NaturezaOperacao = CboNaturezaOperacao.ID
+                      !ID_Pedido = IDPedido
+                      !ID_Transportadora = cboTransportadora.ID
+                      !BaseCalculoIcms = CDbl(txtBaseCalculoIcms.Text)
+                      !TotalIcms = CDbl(txtTotalIcms.Text)
+                      !BaseCalculoST = CDbl(txtBaseCalculoST.Text)
+                      !IcmsST = CDbl(txtIcmsST.Text)
+                      !TotalIS = CDbl(txtTotalIS.Text)
+                      !TotalIPI = CDbl(txtTotalIPI.Text)
+                      !TotalPIS = CDbl(txtTotalPIS.Text)
+                      !TotalCofins = CDbl(txtTotalCofins.Text)
+                      !TotalFrete = CDbl(txtTotalFrete.Text)
+                      !TotalSeguro = CDbl(txtTotalSeguro.Text)
+                      !TotalDesconto = CDbl(txtTotalDesconto.Text)
+                      !TotalOutrasDespesas = CDbl(txtTotalOutrasDespesas.Text)
+                      !TotalBaseISSQN = CDbl(txtTotalBaseISSQN.Text)
+                      !TotalISSQN = CDbl(txtTotalISSQN.Text)
+                      !TotalProdutos = CDbl(txtTotalNota.Text)
+                      !TotalDaNota = CDbl(txtTotalNota.Text)
+                      !ID_ModalidadeFrete = cboModalidadeFrete.ID
+                      !PlacaVeiculo = IIf(Trim(txtPlacaVeiculo.Text) = vbNullString, Null, txtPlacaVeiculo.Text)
+                      !EstadoTransportadora = IIf(Trim(txtEstadoTransportadora.Text) = vbNullString, Null, txtEstadoTransportadora.Text)
+                      !CodigoANTT = IIf(Trim(txtCodigoANTT.Text) = vbNullString, Null, txtCodigoANTT.Text)
+                      !QuantidadeVolumes = IIf(Trim(txtQuantidadeVolumes.Text) = vbNullString, Null, txtQuantidadeVolumes.Text)
+                      !Especie = IIf(IsNull(txtEspecie.Text), Null, txtEspecie.Text)
+                      !Marca = IIf(IsNull(txtMarca.Text), Null, txtMarca.Text)
+                      !Numeracao = IIf(IsNull(txtNumeracao.Text), vbNullString, txtNumeracao.Text)
+                      !PesoLiquido = IIf(Trim(txtPesoLiquido.Text) = vbNullString, 0, CDbl(txtPesoLiquido.Text))
+                      !PesoBruto = IIf(Trim(txtPesoBruto.Text) = vbNullString, 0, CDbl(txtPesoBruto.Text))
+                      !NumeroFatura = IIf(Trim(txtNumeroFatura.Text) = vbNullString, Null, txtNumeroFatura.Text)
+                      !ValorOriginalFatura = IIf(Trim(txtValorOriginalFatura.Text) = vbNullString, 0, CDbl(txtValorOriginalFatura.Text))
+                      !ValorDescontoFatura = IIf(Trim(txtValorDescontoFatura.Text) = vbNullString, 0, CDbl(txtValorDescontoFatura.Text))
+                      !ValorLiquidoFatura = IIf(Trim(txtValorLiquidoFatura.Text) = vbNullString, 0, CDbl(txtValorLiquidoFatura.Text))
+                      !InformacoesComplementaresContribuinte = IIf(IsNull(txtInformacoesComplementaresContribuinte.Text), vbNullString, txtInformacoesComplementaresContribuinte.Text)
+                      !InformacoesComplementaresFisco = IIf(IsNull(txtInformacoesComplementaresFisco.Text), vbNullString, txtInformacoesComplementaresFisco.Text)
+                      
+                      !DataCadastro = actDataEmissao.Text
+                      rstNotas.Update
+                      rstNotas.Requery
+                      If Not Alteracao Then IDNota = CnnConexao.Execute("Select max(ID_NotaFiscal) From Faturamento_NotasFiscais")(0).Value
+                        
+                      CnnConexao.Execute "Delete * from  Faturamento_NotasFiscaisItens " & _
+                                           "Where ID_NotaFiscal = " & IDNota
+                        
+                      rstNotasItens.Close
+                      rstNotasItens.Open SqlViewNotasItens, CnnConexao, adOpenKeyset, adCmdTable
+                      S_Message "Gravando os detalhes da Nota Fiscal"
+                                With MSHFlexGridProdutos
+                                     For CountDetalhes = 1 To .Rows - 1
+                                         If Trim(.TextMatrix(CountDetalhes, 1)) <> vbNullString Then
+                                               rstNotasItens.AddNew
+                                               rstNotasItens!ID_NotaFiscal = IDNota
+                                               rstNotasItens!Codigo = .TextMatrix(CountDetalhes, 1)
+                                               rstNotasItens!Descricao = .TextMatrix(CountDetalhes, 2)
+                                               rstNotasItens!Unidade = .TextMatrix(CountDetalhes, 3)
+                                               rstNotasItens!CFOP = .TextMatrix(CountDetalhes, 4)
+                                               rstNotasItens!NCM = .TextMatrix(CountDetalhes, 5)
+                                               rstNotasItens!AliquotaIBPT = FRetornaAliquotaIBPT(.TextMatrix(CountDetalhes, 5))
+                                               rstNotasItens!Quantidade = CDbl(.TextMatrix(CountDetalhes, 6))
+                                               rstNotasItens!Valor = CDbl(.TextMatrix(CountDetalhes, 7))
+                                               rstNotasItens!Desconto = CDbl(.TextMatrix(CountDetalhes, 8))
+                                               rstNotasItens!ValorTotal = CDbl(.TextMatrix(CountDetalhes, 9))
+                                               If IsNull(rstNotasItens!DataCadastro) Then rstNotasItens!DataCadastro = Date
+                                               rstNotasItens.Update
+                                            End If
+                                        Next
+                                 End With
+                                 
+                        Rem ***********************************************
+
+                        
+                      'Atualiza o Codigo da Nota Fiscal em Pedidos
+                       CnnConexao.Execute ("Update Vendas_Orcamentos " & _
+                                           "Set Vendas_Orcamentos.NotaFiscal= '" & NewNumberNotaFiscal & "'" & _
+                                           " , DataNota = '" & actDataEmissao.Text & "'" & _
+                                           " Where Vendas_Orcamentos.Contrato = '" & TxtContrato.Text & "'")
+                       
+                       MsgBox "Nota Fiscal lançada com sucesso...", vbExclamation, "Atualização com sucesso.                 "
+                       
+                       If FlagEmitirNFe Then
+                                SArquivoTransmissao
+                                
+                                CnnConexao.Execute "Update Faturamento_NotasFiscais  " & _
+                                                   "set Status = '" & LblStatus.Caption & "'" & _
+                                                   ",   Protocolo = '" & LblProtocolo.Caption & "'" & _
+                                                   ",   Chave = '" & LblChave.Caption & "'" & _
+                                                   ",   FlagStatus = " & FlagStatus & _
+                                                   "    Where ID_NotaFiscal =  " & IDNota
+
+                                If FlagStatus Then
+                                         CnnConexao.Execute "Update Faturamento_NotasFiscais  " & _
+                                                            " set DataAutorizacao = '" & Date & "'" & _
+                                                            " Where ID_NotaFiscal =  " & IDNota
+                                End If
+
+                       End If
+             CnnConexao.CommitTrans
+                       
+                      'rstNotas.MoveLast
+                       rstNotas.Close
+                       rstNotas.Open SqlViewNotas, CnnConexao, adOpenKeyset, adCmdTable
+                       txtAutomatico.Text = IDNota
+                       SSTabNotasFiscais.Tab = 7
+                       
+                       'If MsgBox("Deseja Imprimir Nota Fiscal?", _
+                       '     vbInformation + vbYesNo + IIf(IniToShowNotStandard, vbDefaultButton1, vbDefaultButton2), _
+                       '     "Pedido de Impressão...") = vbYes Then SToReport
+             End With
+GoSToSave:
+             S_EndOFMessage
+             Exit Sub
+             
+errGoSToSave:
+             CnnConexao.RollbackTrans
+             S_ErroBox "Erro ao gerar a NFe. Há Dados inconsistentes.", "Verifique se há dados em branco.", "Consistencia de Dados..."
+End Sub
+
+Private Sub SToNew()
+        
+        Dim Controles As Control
+            
+        For Each Controles In Me.Controls
+            If TypeOf Controles Is TextBox Then Controles.Text = vbNullString
+            If TypeOf Controles Is ActiveDate Then Controles.Text = vbNullString
+        Next
+        SSTabNotasFiscais.Tab = 1
+        FlagStatus = False
+        FlagCancelada = False
+        txtSerie.Text = "1"
+        txtTotalNota.Text = 0
+        txtBaseCalculoIcms.Text = 0
+        txtTotalIcms.Text = 0
+        txtBaseCalculoST.Text = 0
+        txtIcmsST.Text = 0
+        txtTotalIS.Text = 0
+        txtTotalIPI.Text = 0
+        txtTotalPIS.Text = 0
+        txtTotalCofins.Text = 0
+        txtTotalFrete.Text = 0
+        txtTotalSeguro.Text = 0
+        txtTotalDesconto.Text = 0
+        txtTotalOutrasDespesas.Text = 0
+        txtTotalBaseISSQN.Text = 0
+        txtTotalISSQN.Text = 0
+        txtTotalProdutos.Text = 0
+        txtTotalNota.Text = 0
+        
+        CboTipoOperacao.ID = 1
+        cboTipoOperacaoDestino.ID = 1
+        cboFinalidadeEmissao.ID = 1
+        cboTipoEmissao.ID = 1
+        CboImpressaoDanfe.ID = 1
+        CboFormaPagamento.ID = 3
+        CboConsumidorFinal.ID = 2
+        CboTipoAtendimento.ID = 1
+        txtHoraEmissao.Text = Format(time, "hh:mm:ss")
+        txtHoraSaida.Text = Format(time, "hh:mm:ss")
+        LblStatus.Caption = vbNullString
+        LblProtocolo.Caption = vbNullString
+        LblChave.Caption = vbNullString
+        LblProtocoloCancelamento.Visible = False
+        LabelProtocoloCancelamento.Visible = False
+        ActDataSaida.Text = Date
+        actDataEmissao.Text = Date
+        CboNaturezaOperacao.ID = 69
+        
+        STitleProdutos
+        SSTabNotasFiscais.Tab = 0
+        CaminhoNFe = F_ReadINI(App.Path & "\Inicializador.ini", "Path", "NFe")
+        CaminhoNFeRetorno = F_ReadINI(App.Path & "\Inicializador.ini", "Path", "NFeRetorno")
+        actDataEmissao.SetFocus
+        
+End Sub
+Private Sub SToNewContrato()
+        
+        txtTotalNota.Text = 0
+        txtBaseCalculoIcms.Text = 0
+        txtTotalIcms.Text = 0
+        txtBaseCalculoST.Text = 0
+        txtIcmsST.Text = 0
+        txtTotalIS.Text = 0
+        txtTotalIPI.Text = 0
+        txtTotalPIS.Text = 0
+        txtTotalCofins.Text = 0
+        txtTotalFrete.Text = 0
+        txtTotalSeguro.Text = 0
+        txtTotalDesconto.Text = 0
+        txtTotalOutrasDespesas.Text = 0
+        txtTotalBaseISSQN.Text = 0
+        txtTotalISSQN.Text = 0
+        txtTotalProdutos.Text = 0
+        txtTotalNota.Text = 0
+        
+        CboTipoOperacao.ID = 1
+        cboFinalidadeEmissao.ID = 1
+        cboTipoEmissao.ID = 1
+        CboImpressaoDanfe.ID = 1
+        CboFormaPagamento.ID = 3
+        CboConsumidorFinal.ID = 2
+        CboTipoAtendimento.ID = 1
+        CboCFOP.ID = 0
+        txtHoraEmissao.Text = Format(time, "hh:mm:ss")
+        txtHoraSaida.Text = Format(time, "hh:mm:ss")
+      
+        ActDataSaida.Text = Date
+        actDataEmissao.Text = Date
+        STitleProdutos
+        actDataEmissao.SetFocus
+        
+End Sub
+Private Sub SToExit()
+          Unload Me
+End Sub
+
+
+Private Sub CboCFOP_KeyPress(KeyAscii As Integer)
+        If KeyAscii = vbKeyReturn Then txtUnidadeComercial.SetFocus
+End Sub
+
+Private Sub CboConsumidorFinal_KeyPress(KeyAscii As Integer)
+        If KeyAscii = vbKeyReturn Then CboTipoAtendimento.SetFocus
+End Sub
+
+Private Sub cboFinalidadeEmissao_KeyPress(KeyAscii As Integer)
+        If KeyAscii = vbKeyReturn Then cboTipoOperacaoDestino.SetFocus
+End Sub
+
+Private Sub CboFormaPagamento_KeyPress(KeyAscii As Integer)
+        If KeyAscii = vbKeyReturn Then actDataEmissao.SetFocus
+End Sub
+
+Private Sub CboImpressaoDanfe_KeyPress(KeyAscii As Integer)
+        If KeyAscii = vbKeyReturn Then CboFormaPagamento.SetFocus
+End Sub
+
+
+
+
+
+Private Sub CboNaturezaOperacao_KeyPress(KeyAscii As Integer)
+         If KeyAscii = vbKeyReturn Then
+            If CboNaturezaOperacao.ID > 0 Then SAlterarCFOPProdutos
+            SSTabNotasFiscais.Tab = 1
+            txtCNPJCliente.SetFocus
+         End If
+End Sub
+
+Private Sub CboTipoAtendimento_KeyPress(KeyAscii As Integer)
+         If KeyAscii = vbKeyReturn Then CboNaturezaOperacao.SetFocus
+End Sub
+
+Private Sub cboTipoEmissao_KeyPress(KeyAscii As Integer)
+        If KeyAscii = vbKeyReturn Then CboImpressaoDanfe.SetFocus
+End Sub
+
+Private Sub CboTipoOperacao_KeyPress(KeyAscii As Integer)
+        If KeyAscii = vbKeyReturn Then cboFinalidadeEmissao.SetFocus
+End Sub
+
+Private Sub cboTipoOperacaoDestino_KeyPress(KeyAscii As Integer)
+        If KeyAscii = vbKeyReturn Then cboTipoEmissao.SetFocus
+End Sub
+
+Private Sub cmdSearch_Click(Index As Integer)
+        With ToolsSensitiveSearchCadastros
+            .PassVarWhoForm = Me.Name
+            Select Case Index
+                     Case 0: .PassVarWhoField = "Clientes"
+                     Case 1: .PassVarWhoField = "Produtos"
+              End Select
+            .Show
+        End With
+                    
+
+End Sub
+
+
+Private Sub txtBaseCalculoST_GotFocus()
+        With txtBaseCalculoST
+             .SelLength = Len(.Text)
+             .BackColor = IniColorGoFocus
+        End With
+End Sub
+
+Private Sub txtBaseCalculoST_KeyPress(KeyAscii As Integer)
+        If KeyAscii = vbKeyReturn Then
+          If txtBaseCalculoST.Text <> vbNullString Then
+               txtBaseCalculoST.Text = Format(txtBaseCalculoST, cMaskCurrency)
+          Else
+                 txtBaseCalculoST.Text = "0,00"
+          End If
+          txtIcmsST.SetFocus
+       ElseIf KeyAscii <> 8 And KeyAscii < 43 Or KeyAscii > 57 Then
+             KeyAscii = 0
+       End If
+End Sub
+
+Private Sub txtBaseCalculoST_LostFocus()
+         txtBaseCalculoST.BackColor = IniColorLostFocus
+End Sub
+
+Private Sub txtHoraEmissao_GotFocus()
+         With txtHoraEmissao
+             .SelLength = Len(.Text)
+             .BackColor = IniColorGoFocus
+        End With
+End Sub
+
+Private Sub txtHoraEmissao_KeyPress(KeyAscii As Integer)
+         If KeyAscii = vbKeyReturn Then ActDataSaida.SetFocus
+End Sub
+
+Private Sub txtHoraEmissao_LostFocus()
+         txtHoraEmissao.BackColor = IniColorLostFocus
+End Sub
+
+
+Private Sub txtHoraSaida_GotFocus()
+        With txtHoraSaida
+             .SelLength = Len(.Text)
+             .BackColor = IniColorGoFocus
+        End With
+End Sub
+
+Private Sub txtHoraSaida_KeyPress(KeyAscii As Integer)
+        If KeyAscii = vbKeyReturn Then CboConsumidorFinal.SetFocus
+End Sub
+
+Private Sub txtHoraSaida_LostFocus()
+        txtHoraSaida.BackColor = IniColorLostFocus
+End Sub
+
+Private Sub MaskCepCliente_GotFocus()
+         With MaskCepCliente
+            .SelLength = .MaxLength
+            .BackColor = IniColorGoFocus
+         End With
+End Sub
+
+Private Sub MaskCepCliente_KeyPress(KeyAscii As Integer)
+        If KeyAscii = vbKeyReturn Then txtTelefoneCliente.SetFocus
+End Sub
+
+Private Sub MaskCepCliente_LostFocus()
+        MaskCepCliente.BackColor = IniColorLostFocus
+End Sub
+
+
+Private Sub MSHFlexGridProdutos_DblClick()
+        Dim xExcluir As String
+
+        With MSHFlexGridProdutos
+             txtLinha.Text = .Row
+             txtProduto.Text = .TextMatrix(.Row, 1)
+             txtDescricaoProduto.Text = .TextMatrix(.Row, 2)
+             txtUnidadeComercial.Text = .TextMatrix(.Row, 3)
+             CboCFOP.Text = .TextMatrix(.Row, 4)
+             txtNCM.Text = .TextMatrix(.Row, 5)
+             txtQuantidadeProduto.Text = .TextMatrix(.Row, 6)
+             txtValorUnitarioProduto.Text = .TextMatrix(.Row, 7)
+             txtValorDescontoProduto.Text = .TextMatrix(.Row, 8)
+             txtValorTotalProduto.Text = .TextMatrix(.Row, 9)
+        End With
+
+GoMSHFlexGrid:
+         S_EndOFMessage
+End Sub
+
+
+Private Sub txtBairroCliente_GotFocus()
+         With txtBairroCliente
+             .SelLength = Len(.Text)
+             .BackColor = IniColorGoFocus
+        End With
+End Sub
+
+Private Sub txtBairroCliente_KeyPress(KeyAscii As Integer)
+        If KeyAscii = vbKeyReturn Then MaskCepCliente.SetFocus
+End Sub
+
+Private Sub txtBairroCliente_LostFocus()
+         txtBairroCliente.BackColor = IniColorLostFocus
+End Sub
+
+
+Private Sub txtCidadeCliente_GotFocus()
+         With txtCidadeCliente
+             .SelLength = Len(.Text)
+             .BackColor = IniColorGoFocus
+        End With
+End Sub
+
+Private Sub txtCidadeCliente_KeyPress(KeyAscii As Integer)
+          If KeyAscii = vbKeyReturn Then txtEstadoCliente.SetFocus
+End Sub
+
+Private Sub txtCidadeCliente_LostFocus()
+        txtCidadeCliente.BackColor = IniColorLostFocus
+End Sub
+
+Private Sub txtCnpjCliente_GotFocus()
+        With txtCNPJCliente
+             .SelLength = Len(.Text)
+             .BackColor = IniColorGoFocus
+        End With
+End Sub
+
+Private Sub txtCnpjCliente_KeyPress(KeyAscii As Integer)
+        If KeyAscii = vbKeyReturn Then
+                If txtCNPJCliente.Text <> vbNullString Then SDadosClientes
+                txtRazaoSocialCliente.SetFocus
+        End If
+End Sub
+
+Private Sub txtCnpjCliente_LostFocus()
+        txtCNPJCliente.BackColor = IniColorLostFocus
+End Sub
+
+Private Sub txtCodigoANTT_GotFocus()
+        With txtCodigoANTT
+             .SelLength = Len(.Text)
+             .BackColor = IniColorGoFocus
+        End With
+End Sub
+
+Private Sub txtCodigoANTT_KeyPress(KeyAscii As Integer)
+        If KeyAscii = vbKeyReturn Then txtQuantidadeVolumes.SetFocus
+End Sub
+
+Private Sub txtCodigoANTT_LostFocus()
+        txtCodigoANTT.BackColor = IniColorLostFocus
+End Sub
+
+
+
+Private Sub txtComplementoCliente_GotFocus()
+         With txtComplementoCliente
+             .SelLength = .MaxLength
+             .BackColor = IniColorGoFocus
+        End With
+End Sub
+
+Private Sub txtComplementoCliente_KeyPress(KeyAscii As Integer)
+        If KeyAscii = vbKeyReturn Then txtBairroCliente.SetFocus
+End Sub
+
+Private Sub txtComplementoCliente_LostFocus()
+         txtComplementoCliente.BackColor = IniColorLostFocus
+End Sub
+
+Private Sub txtContrato_Change()
+            TxtContrato.Text = F_Zero(TxtContrato.Text, 5)
+            SDadosContrato
+         
+            Rem *** CARREGANDO DADOS DO CONTRATO ***
+            Dim rstDadosContrato As New ADODB.Recordset
+            Dim cmdDadosContrato As New ADODB.Command
+            
+            Set cmdDadosContrato.ActiveConnection = CnnConexao
+                cmdDadosContrato.CommandText = "SPVendas_ReturnDadosContrato"
+            Set rstDadosContrato = cmdDadosContrato.Execute(, TxtContrato.Text, adCmdStoredProc)
+            With rstDadosContrato
+                   STitleProdutos
+                   If .RecordCount > 0 Then
+                       txtSubContrato.Text = IIf(IsNull(!subcontrato), vbNullString, !subcontrato)
+                       IDCliente = !ID_Cliente
+                       IDObra = !ID_Obra
+                   End If
+            End With
+            
+            SEquipamentosContrato
+            SAlterarCFOPProdutosNotaRetorno
+            actDataEmissao.SetFocus
+            
+       
+            S_EndOFMessage
+End Sub
+
+Private Sub txtEmailCliente_GotFocus()
+        With txtEmailCliente
+             .SelLength = .MaxLength
+             .BackColor = IniColorGoFocus
+        End With
+End Sub
+
+Private Sub txtEmailCliente_KeyPress(KeyAscii As Integer)
+        If KeyAscii = vbKeyReturn Then
+           SSTabNotasFiscais.Tab = 2
+           txtProduto.SetFocus
+        End If
+End Sub
+
+Private Sub txtEmailCliente_LostFocus()
+        txtEmailCliente.BackColor = IniColorLostFocus
+End Sub
+
+
+Private Sub txtEstadoCliente_GotFocus()
+         With txtEstadoCliente
+             .SelLength = Len(.Text)
+             .BackColor = IniColorGoFocus
+        End With
+End Sub
+
+Private Sub txtEstadoCliente_KeyPress(KeyAscii As Integer)
+         If KeyAscii = vbKeyReturn Then txtPaisCliente.SetFocus
+End Sub
+
+Private Sub txtEstadoCliente_LostFocus()
+        txtEstadoCliente.BackColor = IniColorLostFocus
+End Sub
+
+Private Sub txtEstadoTransportadora_GotFocus()
+        With txtEstadoTransportadora
+             .SelLength = Len(.Text)
+             .BackColor = IniColorGoFocus
+        End With
+End Sub
+
+Private Sub txtEstadoTransportadora_KeyPress(KeyAscii As Integer)
+        If KeyAscii = vbKeyReturn Then txtCodigoANTT.SetFocus
+End Sub
+
+Private Sub txtEstadoTransportadora_LostFocus()
+        txtEstadoTransportadora.BackColor = IniColorLostFocus
+End Sub
+
+Private Sub txtInscricaoEstadualCliente_GotFocus()
+        With txtInscricaoEstadualCliente
+             .SelLength = Len(.Text)
+             .BackColor = IniColorGoFocus
+        End With
+End Sub
+
+Private Sub txtInscricaoEstadualCliente_KeyPress(KeyAscii As Integer)
+        If KeyAscii = vbKeyReturn Then txtInscricaoSuframaCliente.SetFocus
+End Sub
+
+Private Sub txtInscricaoEstadualCliente_LostFocus()
+        txtInscricaoEstadualCliente.BackColor = IniColorLostFocus
+End Sub
+
+
+Private Sub txtInscricaoSuframaCliente_GotFocus()
+        With txtInscricaoSuframaCliente
+             .SelLength = Len(.Text)
+             .BackColor = IniColorGoFocus
+        End With
+End Sub
+
+Private Sub txtInscricaoSuframaCliente_KeyPress(KeyAscii As Integer)
+         If KeyAscii = vbKeyReturn Then txtEmailCliente.SetFocus
+End Sub
+
+Private Sub txtInscricaoSuframaCliente_LostFocus()
+        txtInscricaoSuframaCliente.BackColor = IniColorLostFocus
+End Sub
+
+
+
+Private Sub txtNCM_GotFocus()
+        With txtNCM
+             .SelLength = Len(.Text)
+             .BackColor = IniColorGoFocus
+        End With
+End Sub
+
+Private Sub txtNCM_KeyPress(KeyAscii As Integer)
+        If KeyAscii = vbKeyReturn Then
+           If FNotas("NCM") Then txtQuantidadeProduto.SetFocus
+        End If
+End Sub
+
+Private Sub txtNCM_LostFocus()
+        txtNCM.BackColor = IniColorLostFocus
+End Sub
+
+Private Sub txtNumeracao_GotFocus()
+        With txtNumeracao
+             .SelLength = Len(.Text)
+             .BackColor = IniColorGoFocus
+        End With
+End Sub
+
+Private Sub txtNumeracao_KeyPress(KeyAscii As Integer)
+        If KeyAscii = vbKeyReturn Then txtPesoLiquido.SetFocus
+End Sub
+
+Private Sub txtNumeracao_LostFocus()
+       txtNumeracao.BackColor = IniColorLostFocus
+End Sub
+
+
+
+Private Sub txtNumeroCliente_GotFocus()
+        With txtNumeroCliente
+             .SelLength = Len(.Text)
+             .BackColor = IniColorGoFocus
+        End With
+End Sub
+
+Private Sub txtNumeroCliente_KeyPress(KeyAscii As Integer)
+        If KeyAscii = vbKeyReturn Then txtComplementoCliente.SetFocus
+End Sub
+
+Private Sub txtNumeroCliente_LostFocus()
+         txtNumeroCliente.BackColor = IniColorLostFocus
+End Sub
+
+Private Sub txtNumeroFatura_GotFocus()
+        With txtNumeroFatura
+             .SelLength = Len(.Text)
+             .BackColor = IniColorGoFocus
+        End With
+End Sub
+
+Private Sub txtNumeroFatura_KeyPress(KeyAscii As Integer)
+        If KeyAscii = vbKeyReturn Then txtValorOriginalFatura.SetFocus
+End Sub
+
+Private Sub txtNumeroFatura_LostFocus()
+        txtNumeroFatura.BackColor = IniColorLostFocus
+End Sub
+
+
+
+
+
+
+Private Sub txtPaisCliente_GotFocus()
+        With txtPaisCliente
+             .SelLength = Len(.Text)
+             .BackColor = IniColorGoFocus
+        End With
+End Sub
+
+Private Sub txtPaisCliente_KeyPress(KeyAscii As Integer)
+        If KeyAscii = vbKeyReturn Then
+           SSTabNotasFiscais.Tab = SSTabNotasFiscais.Tab + 1
+           txtProduto.SetFocus
+        End If
+End Sub
+
+
+Private Sub txtProduto_GotFocus()
+         With txtProduto
+             .SelLength = Len(.Text)
+             .BackColor = IniColorGoFocus
+        End With
+End Sub
+
+
+Private Sub txtProduto_KeyPress(KeyAscii As Integer)
+        If KeyAscii = vbKeyReturn Then
+           If txtProduto.Text <> vbNullString Then SDadosProdutos
+           CboCFOP.SetFocus
+        End If
+End Sub
+
+Private Sub txtProduto_LostFocus()
+         txtProduto.BackColor = IniColorLostFocus
+End Sub
+
+
+Private Sub txtQuantidadeProduto_GotFocus()
+         With txtQuantidadeProduto
+             .SelLength = Len(.Text)
+             .BackColor = IniColorGoFocus
+        End With
+End Sub
+
+Private Sub txtQuantidadeProduto_KeyPress(KeyAscii As Integer)
+        If KeyAscii = vbKeyReturn Then
+            If txtQuantidadeProduto.Text = vbNullString Then txtQuantidadeProduto.Text = 1
+            txtValorUnitarioProduto.SetFocus
+        ElseIf KeyAscii <> 8 And KeyAscii < 43 Or KeyAscii > 57 Then
+              KeyAscii = 0
+        End If
+End Sub
+
+
+Private Sub txtQuantidadeVolumes_GotFocus()
+        With txtQuantidadeVolumes
+             .SelLength = Len(.Text)
+             .BackColor = IniColorGoFocus
+        End With
+End Sub
+
+Private Sub txtQuantidadeVolumes_KeyPress(KeyAscii As Integer)
+        If KeyAscii = vbKeyReturn Then txtEspecie.SetFocus
+End Sub
+
+Private Sub txtQuantidadeVolumes_LostFocus()
+        txtQuantidadeVolumes.BackColor = IniColorLostFocus
+End Sub
+
+Private Sub txtRazaoSocialCliente_GotFocus()
+        With txtRazaoSocialCliente
+             .SelLength = Len(.Text)
+             .BackColor = IniColorGoFocus
+        End With
+End Sub
+
+Private Sub txtRazaoSocialCliente_KeyPress(KeyAscii As Integer)
+        If KeyAscii = vbKeyReturn Then txtInscricaoEstadualCliente.SetFocus
+End Sub
+
+Private Sub txtRazaoSocialCliente_LostFocus()
+        txtRazaoSocialCliente.BackColor = IniColorLostFocus
+End Sub
+
+
+Private Sub txtTelefoneCliente_GotFocus()
+         With txtTelefoneCliente
+             .SelLength = Len(.Text)
+             .BackColor = IniColorGoFocus
+        End With
+End Sub
+
+Private Sub txtTelefoneCliente_KeyPress(KeyAscii As Integer)
+         If KeyAscii = vbKeyReturn Then txtCidadeCliente.SetFocus
+End Sub
+
+Private Sub txtTelefoneCliente_LostFocus()
+        txtTelefoneCliente.BackColor = IniColorLostFocus
+End Sub
+
+
+Private Sub butTable_Click(Index As Integer)
+        Select Case Index
+               Case 0: pToSearchGenerality(1) = "Eventos_Pedidos": pToSearchGenerality(3) = "Pedido"
+               Case 1: pToSearchGenerality(1) = "Cadastro_Produtos": pToSearchGenerality(3) = "Descricao"
+        End Select
+        pToSearchGenerality(2) = Me.Name
+        
+'        ToolsToSearchSimple.Show
+End Sub
+
+Private Sub actDataEmissao_GotFocus()
+        actDataEmissao.SelLength = Len(actDataEmissao.Text)
+        actDataEmissao.BackColor = IniColorGoFocus
+End Sub
+
+Private Sub actDataEmissao_KeyPress(KeyAscii As Integer)
+        If KeyAscii = vbKeyReturn Then txtHoraEmissao.SetFocus
+End Sub
+
+Private Sub actDataEmissao_LostFocus()
+        actDataEmissao.BackColor = IniColorLostFocus
+End Sub
+
+
+Private Sub ActDataSaida_GotFocus()
+        ActDataSaida.SelLength = Len(ActDataSaida.Text)
+        ActDataSaida.BackColor = IniColorGoFocus
+End Sub
+
+Private Sub ActDataSaida_KeyPress(KeyAscii As Integer)
+        If KeyAscii = vbKeyReturn Then txtHoraSaida.SetFocus
+End Sub
+
+Private Sub ActDataSaida_LostFocus()
+        ActDataSaida.BackColor = IniColorLostFocus
+End Sub
+
+Private Sub cboTransportadora_KeyPress(KeyAscii As Integer)
+        If KeyAscii = vbKeyReturn Then txtBaseCalculoIcms.SetFocus
+End Sub
+
+Private Sub Form_KeyPress(KeyAscii As Integer)
+        KeyAscii = Asc(UCase(Chr(KeyAscii)))
+        KeyAscii = F_ChangerAccent(Asc(Chr(KeyAscii)))
+        Let lSave = True
+End Sub
+
+Private Sub Form_KeyUp(KeyCode As Integer, Shift As Integer)
+        Select Case KeyCode
+               Case vbKeyF4: StoReport
+               Case vbKeyF5: SToSearch
+               Case vbKeyF6: SToCancelarNFe
+               Case vbKeyF7: SToSave
+               Case vbKeyF8: SToNew
+               Case vbKeyEscape: SToExit
+        End Select
+End Sub
+
+Private Sub Form_Load()
+        On Error GoTo errCliente
+                        
+        S_Message "Acionando Janela de Notas Fiscais..."
+                  Let VersaoWin = "Emissão Nfe"
+                  S_CenterFormsSon HBSLoc, Me, 800
+                  Me.Caption = VersaoWin
+                  S_BackColor Me
+                  SSTabNotasFiscais.Tab = 0
+                  Me.Top = 100
+                  Show
+                        
+        S_Message "Verificando existencia da tabela"
+                        FlagEstoque = F_ResearchTables("Faturamento_NotasFiscais")
+
+        S_Message "Verificando se existe arquivo..."
+                        If Not FlagEstoque Then
+                           S_ErroBox "Tabela não existe...", _
+                                     "A tabela de Notas Fiscais não existe no banco de dados atual...", _
+                                     "Verificação de Tabelas..."
+                           'S_ButtonOnOff Me, ToolBarMenu, FlagEstoque
+                           Exit Sub
+                        End If
+
+        S_Message "Estabelecendo conexão com o servidor de dados..."
+        
+               'Dados da Empresa
+                Set cmdEmpresa.ActiveConnection = CnnConexao
+                    cmdEmpresa.CommandText = "SP_ReturnCadastroEmpresas"
+                Set rstEmpresa = cmdEmpresa.Execute(, Array(EmpresaID), adCmdStoredProc)
+                With rstEmpresa
+                      If .RecordCount > 0 Then
+                         .MoveFirst
+                      End If
+                End With
+        
+        
+                Let SqlViewNotas = "Select * From  Faturamento_NotasFiscais " & _
+                                   "Where ((Faturamento_NotasFiscais.FlagExclusao)=False) " & _
+                                   "Order By Faturamento_NotasFiscais.NotaFiscal"
+                                   
+                Let SqlViewNotasItens = "Select * From  Faturamento_NotasFiscaisItens " & _
+                                   "Where ((Faturamento_NotasFiscaisItens.FlagExclusao)=False) "
+                        
+        S_Message "Abrindo tabela de Notas Fiscais..."
+                  rstNotas.Open SqlViewNotas, CnnConexao, adOpenKeyset, adCmdTable
+                  rstNotasItens.Open SqlViewNotasItens, CnnConexao, adOpenKeyset, adCmdTable
+        STitleDuplicatas
+        STitleProdutos
+        SCombos
+        SToNew
+        
+        S_Message "Configuração local..."
+        CaminhoNFe = F_ReadINI(App.Path & "\Inicializador.ini", "Path", "NFe")
+        CaminhoNFeRetorno = F_ReadINI(App.Path & "\Inicializador.ini", "Path", "NFeRetorno")
+        ActDataSaida.Text = Date
+        actDataEmissao.Text = IIf(IniToShowDatesAutomatic, Date, vbNullString)
+        actDataEmissao.SetFocus
+   
+        S_EndOFMessage
+errCliente:
+          Exit Sub
+End Sub
+
+Private Sub Form_QueryUnload(Cancel As Integer, UnloadMode As Integer)
+        On Error Resume Next
+        
+        rstNotas.Close
+        Set rstNotas = Nothing
+        rstNotasItens.Close
+        Set rstNotasItens = Nothing
+End Sub
+
+Private Sub ToolBarMenu_ButtonClick(ByVal Button As MSComctlLib.Button)
+        Select Case Button.Key
+               Case "keyExit": SToExit
+               Case "keyNew": SToNew
+               Case "keySave": SToSave
+               Case "keyExclude": SToCancelarNFe
+               Case "keyReport": StoReport
+               Case "keySearch": SToSearch
+        End Select
+End Sub
+
+Private Sub mcroundbuttonMenu_Click(Index As Integer)
+        
+        Select Case Index
+               Case 0: SToExit
+               Case 1: SToCancelarNFe
+               Case 2: SToSearch
+               Case 3: SToSave
+               Case 4: SToNew
+              'Case 5: SToReprocessarNota
+               Case 7: SIncluirProduto
+               Case 8: SRemoverProduto
+               Case 12: SToReimprimirNFe
+              
+               
+              
+               
+               Case 4: StoReport
+        End Select
+End Sub
+Private Sub SToReimprimirNFe()
+        On Error GoTo ErrorReimprimeNFe
+        If LblChave.Caption = vbNullString Then
+                S_ErroBox "Nota Fiscal não autorizada, não pode ser reimpressa.", _
+                          "Só é possivel reimprimir uma Nota autorizada.", _
+                          "Validação de dados."
+                Exit Sub
+        End If
+        Number = FreeFile
+        Resultado = Dir$(CaminhoNFe & "Reimpressao.txt")
+        If Resultado <> "" Then Kill CaminhoNFe & "Reimpressao.txt"
+        Open CaminhoNFe & "Reimpressao.txt" For Append As #Number
+        
+        Print #Number, "REIMPRIME|1|"       '
+        Print #Number, "A|" & F_OnlyNumbers(LblChave.Caption) & "|"
+        Close #Number
+        
+ErrorReimprimeNFe:
+        S_EndOFMessage
+End Sub
+Private Sub LerRetornoTXT()
+        
+'        Dim ResultadoRetorno As String
+'        Dim Dados() As String
+'        Dim arq As String
+'        Dim n As Long
+'        Dim conteudo As String
+'        Dim linhas() As String
+'        Dim penúltima As Integer
+'        Dim penultima As String
+'        Dim Ultimos10caracteres As String
+'        Dim msg As String
+'        arq = "C:\VB6\Fontes\Locacao\Lider\Nfe\NF 1-1A.txt"
+'
+'        Nfe = F_Zero(Nfe, 5)
+'        ResultadoRetorno = Dir$(CaminhoNFeRetorno & "NF" & Nfe & ".txt")
+'        If ResultadoRetorno <> "" Then Kill CaminhoNFeRetorno & "*.txt"
+'
+'        n = FreeFile()
+'        Open arq For Input As #n
+'            conteudo = Input(LOF(n), n)
+'        Close #n
+'        linhas = Split(conteudo, vbCrLf)
+'        penultima = linhas(UBound(linhas) - 1)
+'        Dados = Split(penultima, "|")
+'        LblStatus.Caption = Dados(4)
+'        LblProtocolo.Caption = Dados(1)
+'        LblChave.Caption = Dados(5)
+      ' Ultimos10caracteres = Right(penultima, 10)
+End Sub
+Private Sub txtAutomatico_Change()
+        If Trim(txtAutomatico.Text) <> vbNullString Then
+           With rstNotas
+                  If .RecordCount > 0 Then .MoveFirst
+                  .Find "ID_NotaFiscal = " & txtAutomatico.Text & ""
+                  If Not .EOF Then Stoload
+           End With
+        End If
+        S_EndOFMessage
+End Sub
+
+Private Sub txtBaseCalculoIcms_GotFocus()
+        txtBaseCalculoIcms.SelLength = Len(txtBaseCalculoIcms.Text)
+        txtBaseCalculoIcms.BackColor = IniColorGoFocus
+End Sub
+
+Private Sub txtBaseCalculoIcms_KeyPress(KeyAscii As Integer)
+       If KeyAscii = vbKeyReturn Then
+          If txtBaseCalculoIcms.Text <> vbNullString Then
+              txtBaseCalculoIcms.Text = Format(txtBaseCalculoIcms, cMaskCurrency)
+          Else
+                txtBaseCalculoIcms.Text = "0,00"
+          End If
+          txtTotalIcms.SetFocus
+       ElseIf KeyAscii <> 8 And KeyAscii < 43 Or KeyAscii > 57 Then
+             KeyAscii = 0
+       End If
+End Sub
+
+Private Sub txtBaseCalculoIcms_LostFocus()
+        txtBaseCalculoIcms.BackColor = IniColorLostFocus
+End Sub
+
+Private Sub TxtEspecie_GotFocus()
+        txtEspecie.SelLength = Len(txtEspecie.Text)
+        txtEspecie.BackColor = IniColorGoFocus
+End Sub
+
+Private Sub TxtEspecie_KeyPress(KeyAscii As Integer)
+        If KeyAscii = vbKeyReturn Then txtMarca.SetFocus
+End Sub
+
+Private Sub TxtEspecie_LostFocus()
+        txtEspecie.BackColor = IniColorLostFocus
+End Sub
+
+Private Sub TxtMarca_GotFocus()
+        With txtMarca
+            .SelLength = .MaxLength
+            .BackColor = IniColorGoFocus
+        End With
+End Sub
+
+Private Sub TxtMarca_KeyPress(KeyAscii As Integer)
+        If KeyAscii = vbKeyReturn Then txtNumeracao.SetFocus
+End Sub
+
+Private Sub TxtMarca_LostFocus()
+        txtMarca.BackColor = IniColorLostFocus
+End Sub
+
+
+Private Sub txtTotalDesconto_GotFocus()
+        With txtTotalDesconto
+            .SelLength = .MaxLength
+            .BackColor = IniColorGoFocus
+        End With
+End Sub
+
+Private Sub txtTotalDesconto_KeyPress(KeyAscii As Integer)
+       If KeyAscii = vbKeyReturn Then
+          If txtTotalDesconto.Text <> vbNullString Then
+                txtTotalDesconto.Text = Format(txtTotalDesconto, cMaskCurrency)
+          Else
+                txtTotalDesconto.Text = "0,00"
+          End If
+          txtTotalOutrasDespesas.SetFocus
+       ElseIf KeyAscii <> 8 And KeyAscii < 43 Or KeyAscii > 57 Then
+             KeyAscii = 0
+       End If
+End Sub
+
+Private Sub txtTotalDesconto_LostFocus()
+        If txtTotalDesconto.Text = vbNullString Then txtTotalDesconto.Text = 0
+         txtTotalDesconto.BackColor = IniColorLostFocus
+End Sub
+
+
+Private Sub txtTotalIS_GotFocus()
+        With txtTotalIS
+            .SelLength = .MaxLength
+            .BackColor = IniColorGoFocus
+        End With
+End Sub
+
+Private Sub txtTotalIS_KeyPress(KeyAscii As Integer)
+      If KeyAscii = vbKeyReturn Then
+          If txtTotalIS.Text <> vbNullString Then
+                txtTotalIS.Text = Format(txtTotalIS, cMaskCurrency)
+          Else
+                txtTotalIS.Text = "0,00"
+          End If
+          txtTotalIPI.SetFocus
+       ElseIf KeyAscii <> 8 And KeyAscii < 43 Or KeyAscii > 57 Then
+             KeyAscii = 0
+       End If
+End Sub
+
+Private Sub txtTotalIS_LostFocus()
+         txtTotalIS.BackColor = IniColorLostFocus
+End Sub
+
+
+Private Sub txtTotalOutrasDespesas_GotFocus()
+        With txtTotalOutrasDespesas
+            .SelLength = .MaxLength
+            .BackColor = IniColorGoFocus
+        End With
+End Sub
+
+Private Sub txtTotalOutrasDespesas_KeyPress(KeyAscii As Integer)
+       If KeyAscii = vbKeyReturn Then
+          If txtTotalOutrasDespesas.Text <> vbNullString Then
+                txtTotalOutrasDespesas.Text = Format(txtTotalOutrasDespesas, cMaskCurrency)
+          Else
+                txtTotalOutrasDespesas.Text = "0,00"
+          End If
+          txtQuantidadeVolumes.SetFocus
+       ElseIf KeyAscii <> 8 And KeyAscii < 43 Or KeyAscii > 57 Then
+             KeyAscii = 0
+       End If
+End Sub
+
+Private Sub txtTotalOutrasDespesas_LostFocus()
+        If txtTotalOutrasDespesas.Text = vbNullString Then txtTotalOutrasDespesas.Text = 0
+        txtTotalOutrasDespesas.BackColor = IniColorLostFocus
+End Sub
+
+
+Private Sub TxtPesoBruto_GotFocus()
+        txtPesoBruto.SelLength = Len(txtPesoBruto.Text)
+        txtPesoBruto.BackColor = IniColorGoFocus
+End Sub
+
+Private Sub TxtPesoBruto_KeyPress(KeyAscii As Integer)
+        If KeyAscii = vbKeyReturn Then
+             If txtPesoBruto.Text <> vbNullString Then
+                  txtPesoBruto.Text = Format(txtPesoBruto.Text, cMaskCurrencyEstoque)
+             Else
+                  txtPesoBruto.Text = "0,00"
+             End If
+             SSTabNotasFiscais.Tab = 5
+             txtNumeroFatura.SetFocus
+        ElseIf KeyAscii <> 8 And KeyAscii < 43 Or KeyAscii > 57 Then
+             KeyAscii = 0
+        End If
+End Sub
+
+Private Sub TxtPesoBruto_LostFocus()
+        txtPesoBruto.BackColor = IniColorLostFocus
+End Sub
+
+Private Sub TxtPesoLiquido_GotFocus()
+        txtPesoLiquido.SelLength = Len(txtPesoBruto.Text)
+        txtPesoLiquido.BackColor = IniColorGoFocus
+End Sub
+
+Private Sub TxtPesoLiquido_KeyPress(KeyAscii As Integer)
+        If KeyAscii = vbKeyReturn Then
+             If txtPesoLiquido.Text <> vbNullString Then
+                  txtPesoLiquido.Text = Format(txtPesoLiquido.Text, cMaskCurrencyEstoque)
+             Else
+                  txtPesoLiquido.Text = "0,00"
+             End If
+             txtPesoBruto.SetFocus
+        ElseIf KeyAscii <> 8 And KeyAscii < 43 Or KeyAscii > 57 Then
+             KeyAscii = 0
+        End If
+End Sub
+
+Private Sub TxtPesoLiquido_LostFocus()
+        txtPesoLiquido.BackColor = IniColorLostFocus
+End Sub
+
+Private Sub TxtPlacaVeiculo_GotFocus()
+        txtPlacaVeiculo.SelLength = Len(txtPlacaVeiculo.Text)
+        txtPlacaVeiculo.BackColor = IniColorGoFocus
+End Sub
+
+Private Sub TxtPlacaVeiculo_KeyPress(KeyAscii As Integer)
+            If KeyAscii = vbKeyReturn Then txtEstadoTransportadora.SetFocus
+End Sub
+
+Private Sub TxtPlacaVeiculo_LostFocus()
+            txtPlacaVeiculo.BackColor = IniColorLostFocus
+End Sub
+
+Private Sub txtTotalFrete_GotFocus()
+        With txtTotalFrete
+            .SelLength = .MaxLength
+            .BackColor = IniColorGoFocus
+        End With
+End Sub
+
+Private Sub txtTotalFrete_KeyPress(KeyAscii As Integer)
+        If KeyAscii = vbKeyReturn Then
+            If txtTotalFrete.Text <> vbNullString Then
+                 txtTotalFrete.Text = Format(txtTotalFrete, cMaskCurrency)
+            Else
+                 txtTotalFrete.Text = "0,00"
+            End If
+            txtTotalSeguro.SetFocus
+        ElseIf KeyAscii <> 8 And KeyAscii < 43 Or KeyAscii > 57 Then
+              KeyAscii = 0
+        End If
+End Sub
+
+Private Sub txtTotalFrete_LostFocus()
+        If txtTotalFrete.Text = vbNullString Then txtTotalFrete.Text = 0
+        txtTotalFrete.BackColor = IniColorLostFocus
+End Sub
+
+Private Sub txtTotalIcms_GotFocus()
+        With txtTotalIcms
+            .SelLength = .MaxLength
+            .BackColor = IniColorGoFocus
+        End With
+End Sub
+
+Private Sub txtTotalIcms_KeyPress(KeyAscii As Integer)
+        If KeyAscii = vbKeyReturn Then
+            If txtTotalIcms.Text <> vbNullString Then
+                  txtTotalIcms.Text = Format(txtTotalIcms, cMaskCurrency)
+            Else
+                  txtTotalIcms.Text = "0,00"
+            End If
+            txtPlacaVeiculo.SetFocus
+        ElseIf KeyAscii <> 8 And KeyAscii < 43 Or KeyAscii > 57 Then
+              KeyAscii = 0
+        End If
+End Sub
+
+Private Sub txtTotalIcms_LostFocus()
+        txtTotalIcms.BackColor = IniColorLostFocus
+End Sub
+
+
+Private Sub txtTotalPIS_GotFocus()
+        With txtTotalPIS
+            .SelLength = .MaxLength
+            .BackColor = IniColorGoFocus
+        End With
+End Sub
+
+Private Sub txtTotalPIS_KeyPress(KeyAscii As Integer)
+        If KeyAscii = vbKeyReturn Then
+            If txtTotalPIS.Text <> vbNullString Then
+                txtTotalPIS.Text = Format(txtTotalPIS, cMaskCurrency)
+            Else
+                txtTotalPIS.Text = "0,00"
+            End If
+            txtTotalCofins.SetFocus
+        ElseIf KeyAscii <> 8 And KeyAscii < 43 Or KeyAscii > 57 Then
+              KeyAscii = 0
+        End If
+End Sub
+
+Private Sub txtTotalPIS_LostFocus()
+        txtTotalPIS.BackColor = IniColorLostFocus
+End Sub
+
+
+
+Private Sub txtTotalSeguro_GotFocus()
+        With txtTotalSeguro
+            .SelLength = .MaxLength
+            .BackColor = IniColorGoFocus
+        End With
+End Sub
+
+Private Sub txtTotalSeguro_KeyPress(KeyAscii As Integer)
+        If KeyAscii = vbKeyReturn Then
+            If txtTotalSeguro.Text <> vbNullString Then
+                txtTotalSeguro.Text = Format(txtTotalSeguro, cMaskCurrency)
+            Else
+                txtTotalSeguro.Text = "0,00"
+            End If
+            txtTotalOutrasDespesas.SetFocus
+        ElseIf KeyAscii <> 8 And KeyAscii < 43 Or KeyAscii > 57 Then
+              KeyAscii = 0
+        End If
+End Sub
+
+Private Sub txtTotalSeguro_LostFocus()
+        If txtTotalSeguro.Text = vbNullString Then txtTotalSeguro.Text = 0
+        txtTotalSeguro.BackColor = IniColorLostFocus
+End Sub
+
+
+
+Private Sub SArquivoTransmissao()
+        
+     On Error GoTo SArquivoERRO
+    
+    
+    Dim vBC As Double
+    Dim vIcms As Double
+    Dim vObs As String
+    Dim AxCidade As String
+    Dim CodigoAleatorio As String
+    Dim CNF As String
+    Dim pknItem As String
+    Dim IE As String
+    Dim ChaveNFe As String
+    Dim NumeroNota As String
+    
+   'Dados da Empresa
+    Set cmdEmpresa.ActiveConnection = CnnConexao
+        cmdEmpresa.CommandText = "SP_ReturnCadastroEmpresas"
+    Set rstEmpresa = cmdEmpresa.Execute(, Array(EmpresaID), adCmdStoredProc)
+    With rstEmpresa
+          If .RecordCount > 0 Then
+             .MoveFirst
+          End If
+    End With
+
+    'Dados do Cliente
+    Dim rstCliente As New ADODB.Recordset
+    Dim cmdCliente As New ADODB.Command
+    Dim axNumero As Integer
+    Dim axComplemento As String
+    Set cmdCliente.ActiveConnection = CnnConexao
+        cmdCliente.CommandText = "SP_ReturnCadastroClientes"
+    Set rstCliente = cmdCliente.Execute(, IDCliente, adCmdStoredProc)
+    With rstCliente
+          If .RecordCount > 0 Then
+             .MoveFirst
+          End If
+          If Not IsNull(!Complemento) Then
+             axComplemento = F_ChangerAccent(!Complemento)
+          Else
+             axComplemento = ""
+          End If
+          If IsNull(!numero) Then
+              axNumero = 0
+          Else
+             axNumero = !numero
+          End If
+    End With
+     
+    
+     
+    'aqui Estancio o arquivo na memoria
+        Number = FreeFile
+        'Aqui abro o arquivo para inserir as linha no mesmo
+        
+        Resultado = Dir$(CaminhoNFe & "NF" & TxtNumeroNFe.Text & ".txt")
+        If Resultado <> "" Then Kill CaminhoNFe & "*.txt"
+        TxtNumeroNFe.Text = F_Zero(TxtNumeroNFe.Text, 5)
+        Open CaminhoNFe & "NF" & TxtNumeroNFe.Text & ".txt" For Append As #Number
+        
+        pknItem = "35"
+        CNF = FcNF
+        If IsNull(rstCliente!InscricaoEstadual) Then
+             'IE = "ISENTO"
+             IE = ""
+         Else
+             IE = F_OnlyNumbers(rstCliente!InscricaoEstadual)
+         End If
+         NumeroNota = CInt(TxtNumeroNFe.Text)
+         HoraAtual = Format(time, "Long Time")
+         
+         ChaveNFe = CriaChaveNFe("35", Mid(actDataEmissao.Text, 9, 2), Mid(actDataEmissao.Text, 4, 2), F_OnlyNumbers(rstEmpresa!CNPJ), "55", "0", TxtNumeroNFe.Text, "1", CNF)
+        
+        'Abaixo estou inserindo as linhas no meu arquivo
+        Print #Number, "NOTAFISCAL|1"       '
+        Print #Number, "A|3.10|NFe"        '& ChaveNFe & "|"
+       'esta inha é para homologação
+       'Print #Number, "B|35||" & Left(F_ChangerAccent(CboNaturezaOperacao.Text), 60) & "|0|55|0|" & NumeroNota & "|" & Format(actDataEmissao.Text, "YYYY-MM-DD") & "T" & HoraAtual & "-03:00" & "|" & Format(ActDataSaida.Text, "YYYY-MM-DD") & "T" & HoraAtual & "-03:00" & "|" & IIf(CboTipoOperacao.Text = "1 - Saida", "1", "0") & "|" & Left(cboTipoOperacaoDestino.Text, 1) & "|" & rstEmpresa!CodigoIBGE & "|1|1|3|2|1|1|1|3|3.10|||"
+        Print #Number, "B|35||" & Left(F_ChangerAccent(CboNaturezaOperacao.Text), 60) & "|0|55|0|" & NumeroNota & "|" & Format(actDataEmissao.Text, "YYYY-MM-DD") & "T" & HoraAtual & "-03:00" & "|" & Format(ActDataSaida.Text, "YYYY-MM-DD") & "T" & HoraAtual & "-03:00" & "|" & IIf(CboTipoOperacao.Text = "1 - Saida", "1", "0") & "|" & Left(cboTipoOperacaoDestino.Text, 1) & "|" & rstEmpresa!CodigoIBGE & "|1|1|3|1|1|1|1|3|3.10|||"
+        Print #Number, "C|" & F_ChangerAccent(rstEmpresa!Nome) & "|" & F_ChangerAccent(rstEmpresa!Fantasia) & "|" & F_OnlyNumbers(rstEmpresa!InscricaoEstadual) & "| | | |1|"
+      '  Print #Number, "C|NF-E EMITIDA EM AMBIENTE DE HOMOLOGACAO - SEM VALOR FISCAL||626793769110| | | |1|"
+        Print #Number, "C02|" & F_OnlyNumbers(rstEmpresa!CNPJ) & "|"
+        Print #Number, "C05|" & F_ChangerAccent(rstEmpresa!Endereco) & "|" & rstEmpresa!numero & "||" & F_ChangerAccent(rstEmpresa!Bairro) & "|" & rstEmpresa!CodigoIBGE & "|" & F_ChangerAccent(rstEmpresa!Cidade) & "|" & rstEmpresa!Estado & "|" & F_OnlyNumbers(rstEmpresa!Cep) & "|1058|BRASIL|" & F_OnlyNumbers(Left(rstEmpresa!Telefone, 9)) & "|"
+        
+        'para testes alterar
+        'CNPJ = 99999999000191
+        'Nome do Cliente = NF-E EMITIDA EM AMBIENTE DE HOMOGACAO - SEM VALOR FISCAL
+        'IE = branco
+        'linha correta
+        
+'        If Len(Trim(IE)) > 0 Then
+'              Print #Number, "E|" & F_ChangerAccent(rstCliente!Nome) & "|1|" & IE & "|" & txtInscricaoSuframaCliente.Text & "||" & txtEmailCliente.Text & "|"
+'        Else
+'              Print #Number, "E|" & F_ChangerAccent(rstCliente!Nome) &                   "|2|||||"
+'              Print #Number, "E|NF-E EMITIDA EM AMBIENTE DE HOMOLOGACAO - SEM VALOR FISCAL|2||" & txtInscricaoSuframaCliente.Text & "||" & F_ChangerAccent(txtEmailCliente.Text) & "|"
+'        End If
+
+        'linha para testes
+        
+        If Len(Trim(rstCliente!CNPJ)) >= 18 Then
+              'Print #Number, "E|NF-E EMITIDA EM AMBIENTE DE HOMOLOGACAO - SEM VALOR FISCAL|1|" & IE & "|" & txtInscricaoSuframaCliente.Text & "||" & F_ChangerAccent(txtEmailCliente.Text) & "|"
+              Print #Number, "E|" & F_ChangerAccent(rstCliente!Nome) & "|1|" & IE & "|" & txtInscricaoSuframaCliente.Text & "||" & F_ChangerAccent(txtEmailCliente.Text) & "|"
+              Print #Number, "E02|" & F_OnlyNumbers(rstCliente!CNPJ) & "|"
+              'CNPJ para testes
+              'Print #Number, "E02|99999999000191|"
+        Else
+             'Print #Number, "E|NF-E EMITIDA EM AMBIENTE DE HOMOLOGACAO - SEM VALOR FISCAL|2||" & txtInscricaoSuframaCliente.Text & "||" & F_ChangerAccent(txtEmailCliente.Text) & "|"
+              Print #Number, "E|" & F_ChangerAccent(rstCliente!Nome) & "|2||" & txtInscricaoSuframaCliente.Text & "||" & F_ChangerAccent(txtEmailCliente.Text) & "|"
+              Print #Number, "E03|" & F_OnlyNumbers(rstCliente!CNPJ) & "|"
+        End If
+        AxCidade = F_ChangerAccent(rstCliente!Cidade)
+        If Not IsNull(rstCliente!Complemento) Then
+             'Print #Number, "E05|" & F_ChangerAccent(rstCliente!Endereco) & "|" & rstCliente!numero & "|" & F_ChangerAccent(rstCliente!Complemento) & "|" & F_ChangerAccent(rstCliente!Bairro) & "|" & IIf(IsNull(rstCliente!CodIBGE), rstCliente!CodigoIBGE, rstCliente!CodIBGE) & "|" & F_ChangerAccent(rstCliente!Cidade) & "|" & rstCliente!Estado & "|" & F_OnlyNumbers(rstCliente!CEP) & "|1058|BRASIL|1123392623|"
+             If rstCliente!Cidade = "SAO PAULO" Or rstCliente!Cidade = "SÃO PAULO" Then
+                    Print #Number, "E05|" & F_ChangerAccent(rstCliente!Endereco) & "|" & rstCliente!numero & "|" & F_ChangerAccent(rstCliente!Complemento) & "|" & F_ChangerAccent(rstCliente!Bairro) & "|3550308|SAO PAULO|" & rstCliente!Estado & "|" & F_OnlyNumbers(rstCliente!Cep) & "|1058|BRASIL|1123392623|"
+             Else
+                    Print #Number, "E05|" & F_ChangerAccent(rstCliente!Endereco) & "|" & rstCliente!numero & "|" & F_ChangerAccent(rstCliente!Complemento) & "|" & F_ChangerAccent(rstCliente!Bairro) & "|" & IIf(IsNull(rstCliente!CodigoIBGE), "3550308", rstCliente!CodigoIBGE) & "|" & F_ChangerAccent(rstCliente!Cidade) & "|" & rstCliente!Estado & "|" & F_OnlyNumbers(rstCliente!Cep) & "|1058|BRASIL|1123392623|"
+             End If
+        Else
+             'Print #Number, "E05|" & F_ChangerAccent(rstCliente!Endereco) & "|" & rstCliente!numero & "| |" & F_ChangerAccent(rstCliente!Bairro) & "|" & IIf(IsNull(rstCliente!CodIBGE), rstCliente!CodigoIBGE, rstCliente!CodIBGE) & "|" & F_ChangerAccent(rstCliente!Cidade) & "|" & rstCliente!Estado & "|" & F_OnlyNumbers(rstCliente!CEP) & "|1058|BRASIL| |"
+             If rstCliente!Cidade = "SAO PAULO" Or rstCliente!Cidade = "SÃO PAULO" Then
+                  Print #Number, "E05|" & F_ChangerAccent(rstCliente!Endereco) & "|" & rstCliente!numero & "| |" & F_ChangerAccent(rstCliente!Bairro) & "|3550308|SAO PAULO|" & rstCliente!Estado & "|" & F_OnlyNumbers(rstCliente!Cep) & "|1058|BRASIL| |"
+             Else
+                  Print #Number, "E05|" & F_ChangerAccent(rstCliente!Endereco) & "|" & rstCliente!numero & "| |" & F_ChangerAccent(rstCliente!Bairro) & "|" & IIf(IsNull(rstCliente!CodigoIBGE), "3550308", rstCliente!CodigoIBGE) & "|" & F_ChangerAccent(rstCliente!Cidade) & "|" & rstCliente!Estado & "|" & F_OnlyNumbers(rstCliente!Cep) & "|1058|BRASIL| |"
+             End If
+        End If
+       ' If Len(IE) > 0 Then
+       '
+       '     Print #Number, "E16a|1"
+       '     Print #Number, "E17|" & IE
+       ' End If
+        
+        Dim rstItensDaNota As New ADODB.Recordset
+        Dim cmdItensDaNota As New ADODB.Command
+        Dim contadorH As Integer
+        Dim TotalProduto As Double
+        Dim TotalCreditoICMS As Double
+        
+        Set cmdItensDaNota.ActiveConnection = CnnConexao
+        cmdItensDaNota.CommandText = "SP_ReturnNotasFiscaisItens"
+        Set rstItensDaNota = cmdItensDaNota.Execute(, IDNota, adCmdStoredProc)
+        With rstItensDaNota
+              If .RecordCount > 0 Then
+                 .MoveFirst
+                 contadorH = 1
+                 Dim Quant As Integer
+                 Dim axQuant As String
+                 Dim AxTotal As Double
+                 Dim axCST As String
+                 Dim TotalImpostosAproximados As Double
+                 Dim ImpostoAproximado As Double
+                 Do While Not .EOF
+                    Quant = IIf(!Quantidade = 0, 1, !Quantidade)
+                    axQuant = CDbl(Trim(Quant) + ",0000")
+                    AxTotal = Quant * !Valor
+                    If F_OnlyNumbers(!CFOP) = "5102" Or F_OnlyNumbers(!CFOP) = "6102" Or F_OnlyNumbers(!CFOP) = "5202" Then
+                            If Len(Trim(rstCliente!CNPJ)) >= 18 Then
+                               axCST = "101"
+                            Else
+                               axCST = "101"
+                            End If
+                    End If
+                    If F_OnlyNumbers(!CFOP) = "5405" Then
+                        axCST = "500"
+                    End If
+                    If F_OnlyNumbers(!CFOP) = "1554" Or F_OnlyNumbers(!CFOP) = "5554" Or F_OnlyNumbers(!CFOP) = "5949" Then
+                        axCST = "400"
+                    End If
+                    ImpostoAproximado = AxTotal * (!AliquotaIBPT / 100)
+                    Print #Number, "H|" & Str(contadorH) & "| |"
+                    Print #Number, "I|" & !Codigo & "| |" & F_ChangerAccent(!Descricao) & " Total aproximado de tributos federais, estaduais e  municipais: " & AjustaNum(ImpostoAproximado, 2) & "|" & F_OnlyNumbers(!NCM) & "| |" & F_OnlyNumbers(!CFOP) & "|" & F_ChangerAccent(!Unidade) & "|" & Trim(axQuant) & ".0000|" & AjustaNum(!Valor, 4) & "|" & AjustaNum(AxTotal, 2) & "| |" & F_ChangerAccent(!Unidade) & "|" & AjustaNum(!Quantidade, 4) & "|" & AjustaNum(!Valor, 4) & "| | | | |1|" & AjustaNum(1550, 0) & "|" & Str(contadorH) & "|"
+                    '               "I|          cProd|cEAN|xProd                                                                                                                                   |NCM                        |EXTIPI|CFOP                   |uCom                             |qCom                      |vUnCom                      |vProd                        |cEANTrib|uTrib|qTrib|vUnTrib|vFrete|vSeg|vDesc|vOutro|indTot|xPed|nItemPed|nFCI|
+                    'W02|vBC|vICMS|vICMSDeson|vBCST|vST|vProd|vFrete|vSeg|vDesc|vII|vIPI|vPIS|vCOFINS|vOutro|vNF|vTotTrib|
+                    
+                    
+                    Print #Number, "M|"
+                    Print #Number, "N|"
+                    'liberar este linha se eles pagarem ICMS
+                    'If !ICMS > 0 Then
+                    '    vBC = !Quantidade * !Unitario
+                    '    vIcms = vBC * (!ICMS / 100)
+                    '    Print #Number, "N02|0|" & !CST & "|3|" & AjustaNum(vBC, 2) & "|" & AjustaNum(!ICMS, 2) & "|" & AjustaNum(vIcms, 2) & "|"
+                    'Else
+                        'Print #Number, "N06|0|41|"
+                        If axCST = "101" Or axCST = "102" Then
+                            Print #Number, "N10c|0|" & axCST & "|" & AjustaNum(axCreditoICMS, 2) & "|" & AjustaNum(AxTotal * (axCreditoICMS / 100), 2) & "|"
+                        End If
+                        If axCST = "400" Then
+                           Print #Number, "N10d|0|400|"
+                        End If
+                        If axCST = "500" Then
+                           Print #Number, "N10g|0|500||||"
+                        End If
+                        TotalCreditoICMS = TotalCreditoICMS + AxTotal * (axCreditoICMS / 100)
+                    'End If
+                    
+                    Print #Number, "O| | | | |999|"
+                    Print #Number, "O08|53|"
+                    Print #Number, "Q|"
+                    Print #Number, "Q04|09|"
+        
+                    Print #Number, "S|"
+                    Print #Number, "S04|09|"
+                    TotalProduto = TotalProduto + AxTotal
+                    
+                    contadorH = contadorH + 1
+                    TotalImpostosAproximados = TotalImpostosAproximados + ImpostoAproximado
+                    .MoveNext
+                 Loop
+              End If
+        End With
+        
+        Print #Number, "W|"
+        Print #Number, "W02|" & AjustaNum(txtBaseCalculoIcms.Text, 2) & "|" & AjustaNum(txtTotalIcms.Text, 2) & "|0.00|0.00|0.00|" & AjustaNum(TotalProduto, 2) & "|" & AjustaNum(txtTotalFrete.Text, 2) & "|" & AjustaNum(txtTotalSeguro.Text, 2) & "|" & AjustaNum(txtTotalDesconto.Text, 2) & "|0.00|0.00|0.00|0.00|" & AjustaNum(txtTotalOutrasDespesas.Text, 2) & "|" & AjustaNum((TotalProduto + TotalIPI + txtTotalFrete.Text + txtTotalSeguro.Text + txtTotalOutrasDespesas.Text), 2) & "|0.00|"
+        Print #Number, "X|" & Left(CboTipoOperacao.Text, 1) & "|"
+        
+        Dim rstTransportadora As New ADODB.Recordset
+        Dim cmdTransportadora As New ADODB.Command
+        Set cmdTransportadora.ActiveConnection = CnnConexao
+            cmdTransportadora.CommandText = "SP_ReturnCadastroTransportadoras"
+        Set rstTransportadora = cmdTransportadora.Execute(, cboTransportadora.ID, adCmdStoredProc)
+        With rstTransportadora
+              If .RecordCount > 0 Then
+                 .MoveFirst
+                 'Print #Number, "X03|" & F_ChangerAccent(!Nome) & "| | | | | | |"
+                   If rstTransportadora!Nome = "O PROPRIO" Or rstTransportadora!Nome = "NOSSO CARRO" Then
+                       Print #Number, "X03|" + Trim(F_ChangerAccent(rstTransportadora!Nome)) & "| | | | | | |"
+                   Else
+                   
+                       Print #Number, "X03|" + Trim(F_ChangerAccent(rstTransportadora!Nome)) & "| |" & Trim(IIf(IsNull(rstTransportadora!Endereco), Null, F_ChangerAccent(rstTransportadora!Endereco))) & "|" & IIf(IsNull(rstTransportadora!Cidade), Null, Trim(F_ChangerAccent(rstTransportadora!Cidade))) & "|SP|"
+                                      ' X03|xNome                                                |IE|                                                                                                         xEnder|xMun|UF|
+                   End If
+                   If Len(Trim(rstTransportadora!CNPJ)) >= 14 Then
+                          Print #Number, "X04|" + Trim(F_OnlyNumbers(rstTransportadora!CNPJ)) + "| | | | | | |"
+                    Else
+                          'If rstTransportadora!CNPJ = Null Or Trim(F_ChangerAccent(rstTransportadora!Nome)) = "O PROPRIO" Then
+                              Print #Number, "X05| | | | | | | |"
+                          'Else
+                          '    Print #Number, "X05|" + IIf(IsNull(rstTransportadora!CNPJ), Null, Trim(F_OnlyNumbers(rstTransportadora!CNPJ))) + "| | | | | | |"
+                          'End If
+                    End If
+             End If
+        End With
+        If txtPlacaVeiculo.Text <> vbNullString Then
+           Print #Number, "X18|" & txtPlacaVeiculo.Text & "|SP|"
+        End If
+        Print #Number, "X26|" & txtQuantidadeVolumes.Text & "|" & txtEspecie.Text & "|" & txtMarca.Text & "| |" & AjustaNum(txtPesoBruto.Text, 3) & "|" & AjustaNum(txtPesoLiquido.Text, 3) & "|"
+        
+        'Duplicatas
+        Dim rstDuplicatas As New ADODB.Recordset
+        Dim cmdDuplicatas As New ADODB.Command
+        Set cmdDuplicatas.ActiveConnection = CnnConexao
+            cmdDuplicatas.CommandText = "SP_ReturnCadastroTransportadoras"
+        Set rstDuplicatas = cmdDuplicatas.Execute(, 0, adCmdStoredProc)
+        With rstDuplicatas
+              If .RecordCount > 0 Then
+                 .MoveFirst
+                 Print #Number, "Y|"
+                 Do While Not .EOF
+                          Print #Number, "Y07|" & TxtNumeroNFe.Text & !Letra & "|" & Format(!Vencimento, "YYYY-MM-DD") & "|" & AjustaNum(!Valor, 2) & "|"
+                          vObs = "VENCIMENTOS : " & TxtNumeroNFe.Text & !Letra & "  " & !Vencimento & " R$ " & AjustaNum(!Valor, 2) & " "
+                          .MoveNext
+                 Loop
+              End If
+        End With
+        'If txtBaseCalculoIcms.Text = 0 Then
+            'Print #Number, "Z||Mercadorias Isentas conforme Art. 2 Inciso do Decreto 53,.480 de 25.09.08 e artigo 140, do Anexo I, do oDecreto 45490/00 do RICMS Sao Paulo"
+           'Print #Number, "Z||DOCUMENTO EMITIDO POR EMPRESA ME OU EPP. OPTANTE PELO SIMPLES NACIONAL NAO GERA DIREITO A CREDITO FISCAL DE IPI " & vObs
+            TextoCredito = ""
+            If axCST = "101" Then
+               TextoCredito = "PERMITE APROVEITAMENTO DE CREDITO DE ICMS NO VALOR DE R$ " & AjustaNum(TotalCreditoICMS, 2) & " REFERENTE A ALIQUOTA DE " & AjustaNum(axCreditoICMS, 2) & " % (art. 23 da LC 123/2006. "
+            End If
+           'Print #Number, "Z||" & TextoCredito & " EMITIDO POR EMPRESA ME OU EPP. OPTANTE PELO SIMPLES NACIONAL NAO GERA DIREITO A CREDITO FISCAL DE ICMS E IPI." & Space(15) & " Total aproximado de tributos federais, estaduais e municipais " & Format(TotalImpostosAproximados, cMaskCurrency)
+            txtInformacoesComplementaresContribuinte.Text = Replace(txtInformacoesComplementaresContribuinte.Text, vbCrLf, " - ")
+            
+            Print #Number, "Z||" & TextoCredito & F_ChangerAccent(txtInformacoesComplementaresContribuinte.Text)
+       'End If
+        Print #Number, "Z04|EMAIL|" & rstEmpresa!EmailEmpresa & "|"
+        Close #Number
+        
+       ' MsgBox "Arquivo NF " & TxtNumeroNFe.Text & ".txt" & " gerado com sucesso!", vbOKOnly + vbInformation, "Atenção"
+         
+        FRetornoNFe TxtNumeroNFe.Text, False
+        
+        Exit Sub
+        
+        
+        
+SArquivoERRO:
+       MsgBox "Erro ao criar o arquivo para Nota Fiscal Eletronica. Há dados inconsistentes para criar a Nota.", vbInformation
+     '  FrameNFErro.Visible = True
+     '  FrameNFErro.Top = 0
+       S_EndOFMessage
+End Sub
+Private Function FRetornoNFe(Nfe As String, Cancelamento As Boolean)
+        On Error GoTo errorRetornoNfe
+        SSTabNotasFiscais.Tab = 7
+
+        Dim ResultadoRetorno As String
+        MSGAlerta.titulo = "Retorno NFe"
+        MSGAlerta.Mensagem = "Consultando Nota Fiscal Eletrônica. Por favor, aguarde..."
+        MSGAlerta.Show
+        DoEvents
+        Sleep (15000)
+       
+        Dim Dados() As String
+        Dim arq As String
+        Dim n As Long
+        Dim conteudo As String
+        Dim linhas() As String
+        Dim penúltima As Integer
+        Dim penultima As String
+        Dim Ultimos10caracteres As String
+        Dim Msg As String
+        Dim Contador As Integer
+        
+     Unload MSGAlerta
+     'CaminhoNFeRetorno = "C:\VB6\Fontes\Locacao\Lider\Nfe\"
+     Do While Contador <= 3
+        Nfe = F_Zero(Nfe, 5)
+        ResultadoRetorno = Dir$(CaminhoNFeRetorno & "NF" & Nfe & ".txt")
+        If ResultadoRetorno <> "" Then
+        
+                    arq = CaminhoNFeRetorno & "NF" & Nfe & ".txt"
+                    
+                    n = FreeFile()
+                    Open arq For Input As #n
+                        conteudo = Input(LOF(n), n)
+                    Close #n
+                    linhas = Split(conteudo, vbCrLf)
+                    penultima = linhas(UBound(linhas) - 1)
+                    Dados = Split(penultima, "|")
+                    If Left(penultima, 3) = "MSG" Then
+                       LblStatus.Caption = F_ChangerAccent(Dados(1))
+                       FlagStatus = False
+                    Else
+                            If Cancelamento Then
+                                    If Dados(2) = "135" Then
+                                        FlagCancelada = True
+                                        LblStatus.Caption = "NOTA FISCAL CANCELADA"
+                                        LblProtocolo.Caption = vbNullString
+                                        LblChave.Caption = vbNullString
+                                        ProtocoloCancelada = Dados(1)
+                                        RespostaCancelada = Dados(3)
+                                        ChaveNFeCancelada = Dados(4)
+                                        ChaveEventoCancelada = Dados(5)
+                                        DataEventoCancelada = Dados(6)
+                                    Else
+                                        FlagCancelada = False
+                                        LblProtocolo.Caption = vbNullString
+                                        LblChave.Caption = vbNullString
+                                        FlagCancelada = False
+                                        
+                                    End If
+                            
+                            
+                            Else
+                                    LblStatus.Caption = F_ChangerAccent(Dados(4))
+                                    LblProtocolo.Caption = Dados(1)
+                                    LblChave.Caption = Dados(5)
+                                    If Left(LblStatus.Caption, 10) = "Autorizado" Then
+                                       FlagStatus = True
+                                    Else
+                                       LblProtocolo.Caption = vbNullString
+                                       LblChave.Caption = vbNullString
+                                       FlagStatus = False
+                                    End If
+                           End If
+                    End If
+                    Exit Do
+        Else
+                   
+                   S_ErroBox "Arquivo de retorno não encontrado.", _
+                            " Verificar Novamente. ", _
+                             "Validação de dados."
+                  Contador = Contador + 1
+        End If
+    Loop
+errorRetornoNfe:
+       S_EndOFMessage
+End Function
+Private Function FRetornaAliquotaIBPT(argNCM As String)
+        If Trim(argNCM) <> vbNullString Then
+                Dim rstNCM As New ADODB.Recordset
+                Dim cmdNCM As New ADODB.Command
+                Dim AliquotaIBPT As Double
+                
+                Set cmdNCM.ActiveConnection = CnnConexao
+                    cmdNCM.CommandText = "SP_ReturnNCM"
+                Set rstNCM = cmdNCM.Execute(, argNCM, adCmdStoredProc)
+                AliquotaIBPT = 0
+                With rstNCM
+                     If .RecordCount > 0 Then
+                        AliquotaIBPT = !NacionalFederal + !Importadosfederal + !Estadual + !Municipal
+                     End If
+                End With
+         End If
+         FRetornaAliquotaIBPT = AliquotaIBPT
+
+
+End Function
+Private Function FcNF()
+        On Error GoTo errorFcNF
+
+        FcNF = F_OnlyNumbers(Left(actDataEmissao.Text, 5)) & F_Zero(CStr(IDNota), 5)
+        
+        Exit Function
+        
+errorFcNF:
+
+
+End Function
+Private Function CriaChaveNFe(UF As String, Ano As String, Mes As String, CNPJ As String, modelo As String, serie As String, numero As String, TPEmis As String, CodigoSeguranca As String)
+      
+      Dim DigitoVerificador As String
+      Dim Resultado As String
+      
+      Resultado = UF & Ano & Mes & CNPJ & modelo & serie & numero & TPEmis & CodigoSeguranca
+      
+      DigitoVerificador = FCalculaModulo11(Resultado)
+      
+      Resultado = Resultado & DigitoVerificador
+      
+      CriaChaveNFe = Resultado
+End Function
+
+Public Function FCalculaModulo11(ByVal num As String) As String
+    Dim comprimento, i, algarismo
+    Dim Soma, multiplicador As Long
+    Dim Resto As String
+    
+    On Error GoTo errFCalculaModulo11
+
+    comprimento = Len(num)
+    multiplicador = 9
+    
+    For i = comprimento To 1 Step -1
+        algarismo = CInt(Mid(num, i, 1))
+        Soma = Soma + algarismo * multiplicador
+        multiplicador = IIf(multiplicador = 2, 9, multiplicador - 1)
+    Next
+    Resto = Soma Mod 11
+    FCalculaModulo11 = Trim(IIf(Resto = 10, "X", Str(Resto)))
+    Exit Function
+    
+errFCalculaModulo11:
+        FCalculaModulo11 = "0"
+End Function
+
+Private Sub SDadosContrato()
+        If TxtContrato.Text = vbNullString Then
+            S_ErroBox "Informe o numero do contrato e do sub contrato.", _
+                      "Informe os campos obrigatorios.", _
+                      "Consistência de Dados"
+            Exit Sub
+         End If
+         SCombos
+         SToNewContrato
+         
+         Rem *** CARREGANDO DADOS DO CONTRATO ***
+         Dim rstDadosContrato As New ADODB.Recordset
+         Dim cmdDadosContrato As New ADODB.Command
+         
+         Set cmdDadosContrato.ActiveConnection = CnnConexao
+             cmdDadosContrato.CommandText = "SPVendas_ReturnDadosContrato"
+         Set rstDadosContrato = cmdDadosContrato.Execute(, TxtContrato.Text, adCmdStoredProc)
+         With rstDadosContrato
+                If .RecordCount > 0 Then
+                
+                    'vrtIDOrcamento = IIf(IsNull(!ID_Orcamento), vbNullString, !ID_Orcamento)
+                    txtSubContrato.Text = IIf(IsNull(!subcontrato), vbNullString, !subcontrato)
+                    IDCliente = !ID_Cliente
+                    IDObra = !ID_Obra
+                    txtCNPJCliente = IIf(IsNull(!CNPJ), vbNullString, !CNPJ)
+                    txtRazaoSocialCliente = IIf(IsNull(!Cliente), vbNullString, !Cliente)
+                    txtInscricaoEstadualCliente = IIf(IsNull(!InscricaoEstadual), vbNullString, !InscricaoEstadual)
+                    txtInscricaoSuframaCliente = vbNullString
+                    txtEmailCliente.Text = IIf(IsNull(!Email), vbNullString, !Email)
+                    txtLogradouroCliente.Text = IIf(IsNull(!Endereco), vbNullString, !Endereco)
+                    txtNumeroCliente.Text = IIf(IsNull(!numero), vbNullString, !numero)
+                    txtComplementoCliente.Text = IIf(IsNull(!Complemento), vbNullString, !Complemento)
+                    txtBairroCliente.Text = IIf(IsNull(!Bairro), vbNullString, !Bairro)
+                    txtBairroCliente.Text = IIf(IsNull(!Bairro), vbNullString, !Bairro)
+                    MaskCepCliente.Text = IIf(IsNull(!Cep), vbNullString, !Cep)
+                    txtTelefoneCliente.Text = IIf(IsNull(!Telefone), vbNullString, !Telefone)
+                    txtCidadeCliente.Text = IIf(IsNull(!Cidade), vbNullString, !Cidade)
+                    txtEstadoCliente.Text = IIf(IsNull(!Estado), vbNullString, !Estado)
+                    txtPaisCliente.Text = "BRASIL"
+                End If
+         End With
+         S_EndOFMessage
+End Sub
+
+Private Sub SEquipamentosContrato()
+ 
+         If TxtContrato.Text = vbNullString Then
+            S_ErroBox "Informe o numero do contrato.", _
+                      "Informe os campos obrigatorios.", _
+                      "Consistência de Dados"
+            Exit Sub
+         End If
+         
+         STitleProdutos
+         
+         Rem *** CARREGANDO EQUIPAMENTOS DO CONTRATO ***
+         Dim rstEquipamentos As New ADODB.Recordset
+         Dim cmdEquipamentos As New ADODB.Command
+         
+         Set cmdEquipamentos.ActiveConnection = CnnConexao
+            'cmdEquipamentos.CommandText = "SPVendas_ReturnEquipamentosContrato"
+             cmdEquipamentos.CommandText = "SPVendas_ReturnEquipamentosContratoParaNota"
+         Set rstEquipamentos = cmdEquipamentos.Execute(, TxtContrato.Text & "/" & txtSubContrato.Text, adCmdStoredProc)
+         With rstEquipamentos
+                 STitleProdutos
+                If .RecordCount > 0 Then
+                   .MoveLast: .MoveFirst
+                   Do While Not .EOF
+                            If Not IsNull(!ID_Equipamento) And Not IsNull(!NCM) Then
+                                    MSHFlexGridProdutos.TextMatrix(MSHFlexGridProdutos.Rows - 1, 0) = !ID_Equipamento
+                                    MSHFlexGridProdutos.TextMatrix(MSHFlexGridProdutos.Rows - 1, 1) = IIf(IsNull(!Codigo), vbNullString, !Codigo)
+                                    MSHFlexGridProdutos.TextMatrix(MSHFlexGridProdutos.Rows - 1, 2) = IIf(IsNull(!Descricao), vbNullString, !Descricao)
+                                    MSHFlexGridProdutos.TextMatrix(MSHFlexGridProdutos.Rows - 1, 3) = IIf(IsNull(!UnidadeMedida), vbNullString, !UnidadeMedida)
+                                    MSHFlexGridProdutos.TextMatrix(MSHFlexGridProdutos.Rows - 1, 4) = IIf(CboTipoOperacao.Text = "1 - Saida", "5.554", "1.554")
+                                    MSHFlexGridProdutos.TextMatrix(MSHFlexGridProdutos.Rows - 1, 5) = IIf(IsNull(!NCM), vbNullString, !NCM)
+                                    MSHFlexGridProdutos.TextMatrix(MSHFlexGridProdutos.Rows - 1, 6) = IIf(IsNull(!Quantidade), 0, !Quantidade)
+                                    MSHFlexGridProdutos.TextMatrix(MSHFlexGridProdutos.Rows - 1, 7) = Format(IIf(IsNull(!Preco), 0, !Preco), cMaskCurrency)
+                                    MSHFlexGridProdutos.TextMatrix(MSHFlexGridProdutos.Rows - 1, 8) = 0
+                                    MSHFlexGridProdutos.TextMatrix(MSHFlexGridProdutos.Rows - 1, 9) = Format(IIf(IsNull(!TotalVenda), 0, !TotalVenda), cMaskCurrency)
+                                    MSHFlexGridProdutos.AddItem vbNullString
+                            End If
+                            .MoveNext
+                   Loop
+                End If
+                .Close
+                Set rstEquipamentos = Nothing
+                Set cmdEquipamentos = Nothing
+         End With
+         S_FlexColor RGB(193, 223, 239), RGB(255, 255, 255), MSHFlexGridProdutos
+
+         Rem *** CARREGANDO ACESSÓRIOS DO CONTRATO ***
+         Dim rstAcessorios As New ADODB.Recordset
+         Dim cmdAcessorios As New ADODB.Command
+         
+         Set cmdAcessorios.ActiveConnection = CnnConexao
+             cmdAcessorios.CommandText = "SPVendas_ReturnAcessoriosContratoParaNota"
+         Set rstAcessorios = cmdAcessorios.Execute(, TxtContrato.Text & "/" & txtSubContrato.Text, adCmdStoredProc)
+         With rstAcessorios
+                If .RecordCount > 0 Then
+                   .MoveLast: .MoveFirst
+                   Do While Not .EOF
+                            If Not IsNull(!ID_Acessorio) And Not IsNull(!NCM) Then
+                                    MSHFlexGridProdutos.TextMatrix(MSHFlexGridProdutos.Rows - 1, 0) = !ID_Acessorio
+                                    MSHFlexGridProdutos.TextMatrix(MSHFlexGridProdutos.Rows - 1, 1) = IIf(IsNull(!Codigo), vbNullString, !Codigo)
+                                    MSHFlexGridProdutos.TextMatrix(MSHFlexGridProdutos.Rows - 1, 2) = IIf(IsNull(!Descricao), vbNullString, !Descricao)
+                                    MSHFlexGridProdutos.TextMatrix(MSHFlexGridProdutos.Rows - 1, 3) = IIf(IsNull(!Unidade), vbNullString, !Unidade)
+                                    MSHFlexGridProdutos.TextMatrix(MSHFlexGridProdutos.Rows - 1, 4) = IIf(CboTipoOperacao.Text = "1 - Saida", "5.554", "1.554")
+                                    MSHFlexGridProdutos.TextMatrix(MSHFlexGridProdutos.Rows - 1, 5) = IIf(IsNull(!NCM), vbNullString, !NCM)
+                                    MSHFlexGridProdutos.TextMatrix(MSHFlexGridProdutos.Rows - 1, 6) = IIf(IsNull(!Quantidade), vbNullString, !Quantidade)
+                                    MSHFlexGridProdutos.TextMatrix(MSHFlexGridProdutos.Rows - 1, 7) = Format(IIf(IsNull(!Valor), 0, !Valor), cMaskCurrency)
+                                    MSHFlexGridProdutos.TextMatrix(MSHFlexGridProdutos.Rows - 1, 8) = 0
+                                    MSHFlexGridProdutos.TextMatrix(MSHFlexGridProdutos.Rows - 1, 9) = Format(IIf(IsNull(!Total), 0, !Total), cMaskCurrency)
+                                    MSHFlexGridProdutos.AddItem vbNullString
+                            End If
+                            .MoveNext
+                   Loop
+                End If
+                .Close
+                Set rstEquipamentos = Nothing
+                Set cmdEquipamentos = Nothing
+         End With
+         S_FlexColor RGB(193, 223, 239), RGB(255, 255, 255), MSHFlexGridProdutos
+
+         SCalculoNota
+End Sub
+
+
+Private Sub txtUnidadeComercial_GotFocus()
+        With txtUnidadeComercial
+            .SelLength = Len(.Text)
+            .BackColor = IniColorGoFocus
+        End With
+End Sub
+
+Private Sub txtUnidadeComercial_KeyPress(KeyAscii As Integer)
+        If KeyAscii = vbKeyReturn Then txtNCM.SetFocus
+End Sub
+
+Private Sub txtUnidadeComercial_LostFocus()
+        txtUnidadeComercial.BackColor = IniColorLostFocus
+End Sub
+
+Private Sub txtValorDescontoFatura_GotFocus()
+        With txtValorDescontoFatura
+            .SelLength = Len(.Text)
+            .BackColor = IniColorGoFocus
+        End With
+End Sub
+
+Private Sub txtValorDescontoFatura_KeyPress(KeyAscii As Integer)
+         If KeyAscii = vbKeyReturn Then txtValorLiquidoFatura.SetFocus
+End Sub
+
+Private Sub txtValorDescontoFatura_LostFocus()
+         txtValorDescontoFatura.BackColor = IniColorLostFocus
+End Sub
+
+Private Sub txtValorDescontoProduto_KeyPress(KeyAscii As Integer)
+        If KeyAscii = vbKeyReturn Then
+            If txtValorDescontoProduto.Text = vbNullString Then txtValorDescontoProduto.Text = 0
+            SCalculaTotalProduto
+            mcroundbuttonMenu(7).SetFocus
+        ElseIf KeyAscii <> 8 And KeyAscii < 43 Or KeyAscii > 57 Then
+              KeyAscii = 0
+        End If
+End Sub
+
+Private Sub txtValorDescontoProduto_LostFocus()
+        txtValorDescontoProduto.BackColor = IniColorLostFocus
+End Sub
+
+Private Sub txtValorLiquidoFatura_GotFocus()
+        With txtValorLiquidoFatura
+            .SelLength = Len(.Text)
+            .BackColor = IniColorGoFocus
+        End With
+End Sub
+
+Private Sub txtValorLiquidoFatura_KeyPress(KeyAscii As Integer)
+          If KeyAscii = vbKeyReturn Then txtValorLiquidoFatura.SetFocus
+End Sub
+
+Private Sub txtValorLiquidoFatura_LostFocus()
+        txtValorLiquidoFatura.BackColor = IniColorLostFocus
+End Sub
+
+Private Sub txtValorOriginalFatura_GotFocus()
+         With txtValorOriginalFatura
+            .SelLength = Len(.Text)
+            .BackColor = IniColorGoFocus
+        End With
+End Sub
+
+Private Sub txtValorOriginalFatura_KeyPress(KeyAscii As Integer)
+        If KeyAscii = vbKeyReturn Then
+           SCalculaTotalProduto
+           txtValorDescontoFatura.SetFocus
+        End If
+End Sub
+
+Private Sub txtValorOriginalFatura_LostFocus()
+        txtValorOriginalFatura.BackColor = IniColorLostFocus
+End Sub
+
+Private Sub txtValorUnitarioProduto_GotFocus()
+        With txtValorUnitarioProduto
+            .SelLength = Len(.Text)
+            .BackColor = IniColorGoFocus
+        End With
+End Sub
+
+Private Sub txtValorUnitarioProduto_KeyPress(KeyAscii As Integer)
+        If KeyAscii = vbKeyReturn Then
+            If txtValorUnitarioProduto.Text = vbNullString Then txtValorUnitarioProduto.Text = 1
+            SCalculaTotalProduto
+            txtValorDescontoProduto.SetFocus
+        ElseIf KeyAscii <> 8 And KeyAscii < 43 Or KeyAscii > 57 Then
+              KeyAscii = 0
+        End If
+End Sub
+
+Private Sub txtValorUnitarioProduto_LostFocus()
+        txtValorUnitarioProduto.BackColor = IniColorLostFocus
+End Sub

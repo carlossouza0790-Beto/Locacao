@@ -1,0 +1,3 @@
+UPDATE  Vendas_Orcamentos SET Situacao = "LOCAÇÃO" 
+WHERE Contrato= "02907"
+

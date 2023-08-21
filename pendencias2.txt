@@ -1,0 +1,13 @@
+contrato
+Não esta aparecendo o valor total de equipamento na impressão
+
+ -periodo soma dos dias no contrato -1   ok
+ -inserir valor seguro
+ -linha entre equipamentos e acessorios ok
+ -colocar os valores com desconto
+
+
+
+  
+ 
+

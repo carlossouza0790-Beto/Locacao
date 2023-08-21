@@ -1,0 +1,5 @@
+SPVendas_ReturnDevolucaoEquipamentosItens
+
+SELECT Vendas_DevolucoeParciaisItens.ID_OrcamentoEquipamento, Vendas_DevolucoeParciaisItens.ID_Orcamento, Vendas_DevolucoeParciaisItens.ID_Equipamento, Vendas_DevolucoeParciaisItens.Codigo, Vendas_DevolucoeParciaisItens.Descricao, Vendas_DevolucoeParciaisItens.Patrimonio, Vendas_DevolucoeParciaisItens.Unidade, Vendas_DevolucoeParciaisItens.QuantidadeDevolvida
+FROM Vendas_DevolucoeParciaisItens
+WHERE (((Vendas_DevolucoeParciaisItens.ID_Orcamento)=[argID]) AND ((Vendas_DevolucoeParciaisItens.FlagExclusao)=False));

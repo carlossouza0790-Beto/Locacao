@@ -1,0 +1,6 @@
+SPInsert_IntegracaoComFinanceiroManutencao
+
+
+PARAMETERS parDataCadastro DateTime, parIDEstabelecimento Long, parIDEmpresa Long, parIDDocumento Long, parDocumento Text ( 255 ), parNotaFiscal Text ( 255 ), parTipo Text ( 5 ), parIDSubGrupo Long, parValor Currency, parDataPrevisao DateTime, parDataVencimento DateTime, parDataPagamento DateTime, parIDBanco Long, parValorPago Currency, parObjeto Text ( 255 ), parIDOrcamento Long, parFlagOperacao Bit, parFlagStatus Bit;
+INSERT INTO Financeiro_Financas ( DataCadastro, ID_Estabelecimento, ID_Empresa, ID_TipoDocumento, Documento, NotaFiscal, Tipo, ID_SubGrupo, Valor, DataPrevisao, DataVencimento, DataPagamento, ID_Banco, ValorPago, Objeto, ID_OrcamentoManutencao, FlagOperacao, FlagStatus )
+SELECT parDataCadastro AS pDataCadastro, parIDEstabelecimento AS pEstabelecimento, parIDEmpresa AS pEmpresa, parIDDocumento AS pTipoDocumento, parDocumento AS pDocumento, parNotaFiscal AS pNotaFiscal, parTipo AS pTipo, parIDSubGrupo AS pSubGrupo, parValor AS pValor, parDataPrevisao AS pDataPrevisao, parDataVencimento AS pDataVencimento, parDataPagamento AS pDataPagamento, parIDBanco AS pIDBanco, parValorPago AS pValorPago, parObjeto AS pObjeto, parIDOrcamento AS pIDOrcamento, parFlagOperacao AS pFlagOperacao, parFlagStatus AS pFlagStatus;

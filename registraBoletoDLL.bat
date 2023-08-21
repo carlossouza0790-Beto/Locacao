@@ -1,0 +1,1 @@
+regasm BoletoDLL.dll /tlb:BoletoDLL.tlb /codebase
