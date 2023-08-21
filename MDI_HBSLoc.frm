@@ -30,7 +30,7 @@ Begin VB.MDIForm HBSLoc
       ScaleHeight     =   3180
       ScaleWidth      =   11220
       TabIndex        =   0
-      Top             =   3900
+      Top             =   2280
       Visible         =   0   'False
       Width           =   11280
       Begin VB.PictureBox piclogo 
@@ -102,14 +102,14 @@ Begin VB.MDIForm HBSLoc
             Alignment       =   1
             Object.Width           =   4410
             MinWidth        =   4410
-            TextSave        =   "17/08/2023"
+            TextSave        =   "21/08/2023"
             Object.ToolTipText     =   "Data do dia..."
          EndProperty
          BeginProperty Panel5 {8E3867AB-8586-11D1-B16A-00C0F0283628} 
             Style           =   5
             Object.Width           =   1764
             MinWidth        =   1764
-            TextSave        =   "16:32"
+            TextSave        =   "20:20"
             Object.ToolTipText     =   "Hora do Dia..."
          EndProperty
       EndProperty
@@ -132,13 +132,13 @@ Begin VB.MDIForm HBSLoc
    End
    Begin MSComctlLib.Toolbar ToolBarMenu 
       Align           =   1  'Align Top
-      Height          =   2460
+      Height          =   840
       Left            =   0
       TabIndex        =   4
       Top             =   0
       Width           =   11280
       _ExtentX        =   19897
-      _ExtentY        =   4339
+      _ExtentY        =   1482
       ButtonWidth     =   2196
       ButtonHeight    =   1429
       Appearance      =   1
@@ -242,7 +242,7 @@ Begin VB.MDIForm HBSLoc
       ScaleHeight     =   1380
       ScaleWidth      =   11220
       TabIndex        =   5
-      Top             =   2460
+      Top             =   840
       Visible         =   0   'False
       Width           =   11280
       Begin MSComctlLib.ImageList imaPrincipal 
@@ -942,7 +942,7 @@ Attribute VB_GlobalNameSpace = False
 Attribute VB_Creatable = False
 Attribute VB_PredeclaredId = True
 Attribute VB_Exposed = False
-Dim fso As New FileSystemObject
+   Dim fso As New FileSystemObject
 Dim PathLicenca As String
 Dim lFoundDataBase As Boolean
 
