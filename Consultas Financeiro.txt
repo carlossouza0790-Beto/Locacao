@@ -1,0 +1,13 @@
+SP_Return_FinanceiroDespesas
+
+SELECT Financeiro_Financas.ID_Financas, Financeiro_Financas.DataCadastro, Financeiro_Financas.Valor, Financeiro_Financas.NotaFiscal, Financeiro_Financas.Documento, Cadastro_Fornecedor.Nome
+FROM Financeiro_Financas LEFT JOIN Cadastro_Fornecedor ON Financeiro_Financas.ID_Estabelecimento = Cadastro_Fornecedor.ID_Fornecedor
+WHERE (((Financeiro_Financas.FlagOperacao)=False))
+ORDER BY Financeiro_Financas.DataCadastro;
+
+SP_Return_FinanceiroReceitas
+
+SELECT Financeiro_Financas.ID_Financas, Financeiro_Financas.DataCadastro, Financeiro_Financas.Valor, Financeiro_Financas.NotaFiscal, Financeiro_Financas.Documento, Cadastro_Clientes.Nome
+FROM Financeiro_Financas LEFT JOIN Cadastro_Clientes ON Financeiro_Financas.ID_Estabelecimento = Cadastro_Clientes.ID_Cliente
+WHERE (((Financeiro_Financas.FlagOperacao)=True))
+ORDER BY Financeiro_Financas.DataCadastro;

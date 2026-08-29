@@ -1,0 +1,1 @@
+copy \\servidor\Users\Public\HBSLoc\*.exe

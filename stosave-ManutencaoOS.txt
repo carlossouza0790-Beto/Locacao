@@ -1,0 +1,354 @@
+       On Error GoTo errGoSToSave
+        Dim DataExpirar As Date
+
+        If OptCancelada(0).Value Then
+                MsgBox "Esta Ordem de Serviço foi Encerrada ou Cancelada." & vbCrLf & vbCrLf & "Não pode ser mais alterado.", vbCritical, "Verificação de Dados"
+                Exit Sub
+        End If
+
+        Dim CountDetalhes As Integer
+        Dim xContaDetalhe As Integer
+        Dim IncluirFatura As String
+        Dim InclusaoOrcamento As Boolean
+
+        S_Message "Consistencia dos dados..."
+                 If Not FOrdemServico("Cliente") Then GoTo GoSToSave
+                 If Not FOrdemServico("Obra") Then GoTo GoSToSave
+                 If Not FOrdemServico("VencimentoLocacao") Then GoTo GoSToSave
+                 If Not FOrdemServico("Estoque") Then GoTo GoSToSave
+                 If Not FOrdemServico("NF") Then GoTo GoSToSave
+                 SCalculoOrdemServico
+
+                 DataExpirar = DateAdd("d", 5, DataDemo)
+
+                 If Format(DataExpirar, "yyyy/mm/dd") < Format(actDataEmissao.Text, "yyyy/mm/dd") Then
+                          MsgBox "Erro ao abrir arquivo de Ordem de Serviço. Chame o suporte tecnico.", vbExclamation + vbOKOnly, "Consistencia de Dados"
+                          Exit Sub
+                 End If
+
+        S_Message "Gravando"
+                  With rstOrdemServico
+                       If Trim(txtIDOrdemServico.Text) = vbNullString Then
+                          .AddNew
+                          InclusaoOrcamento = True
+                       Else
+                          .Find "ID_Orcamento=" & txtIDOrdemServico.Text
+                          If Not .EOF Then
+                                    If MsgBox("Ordem de Serviço já Cadastrada!" & vbCrLf & _
+                                       "Deseja realmente alterar?", _
+                                       vbInformation + vbYesNo + IIf(IniToShowNotStandard, vbDefaultButton2, vbDefaultButton1), _
+                                       "Pedido de Alteração.") = vbNo Then GoTo GoSToSave
+                                    End If
+                           End If
+                           InclusaoOrcamento = False
+
+                           CnnConexao.BeginTrans
+                           !DataEmissao = actDataEmissao.Text
+                           !DataAprovacao = 1
+                           !DataPrevisaoEntrega = IIf(IsNull(actDataPrevisao.Text), Null, actDataPrevisao.Text)
+                           !ID_Cliente = txtIDCliente.Text
+                           !ID_Obra = comboObra.id
+                           !Elaborado = pUsuarioLogado
+                           !Situacao = vrtSituacao.Text
+                           !CondicoesPagamento = txtCondicoesPagamento.Text
+                           !ID_Banco = ComboBanco.id
+                           !ID_Vendedor = ComboVendedor.id
+                           !Contrato = IIf(Trim(txtContrato.Text) = vbNullString, Null, txtContrato.Text)
+                           !subcontrato = IIf(Trim(txtSubContrato.Text) = vbNullString, Null, F_Zero(txtSubContrato.Text, 2))
+                           !DataInicioContrato = IIf(Trim(actDataInicioContrato.Text) = vbNullString, Null, actDataInicioContrato.Text)
+                           !Horario = IIf(Trim(MaskHorario.Text) = vbNullString, Null, MaskHorario.Text)
+                           !DiasContrato = IIf(Trim(txtDiasContrato.Text) = vbNullString, Null, txtDiasContrato.Text)
+                           !DataVencimentoLocacao = IIf(Trim(txtVencimentoLocacao.Text) = vbNullString, Null, txtVencimentoLocacao.Text)
+                           !Observacao = IIf(Trim(txtObservação.Text) = vbNullString, Null, txtObservação.Text)
+                           !SubLocacao = IIf(Trim(txtSubLocação.Text) = vbNullString, Null, txtSubLocação.Text)
+                           !CondicoesPagamento = IIf(Trim(txtCondicoesPagamento.Text) = vbNullString, Null, txtCondicoesPagamento.Text)
+                           !TotalEquipamento = CDbl(IIf(Trim(LabelTotalEquipamento.Caption) = vbNullString, "0", LabelTotalEquipamento.Caption))
+                           !TotalAcessorios = CDbl(IIf(Trim(LabelTotalAcessorio.Caption) = vbNullString, "0", LabelTotalAcessorio.Caption))
+                           !TotalOrcamento = CDbl(IIf(Trim(LabelTotalOrcamento.Caption) = vbNullString, "0", LabelTotalOrcamento.Caption))
+                           !TotalSubLocacao = CDbl(TotalSubLocado)
+                           !FretePorConta = OptFrete(0).Value
+                           !DataEntrega = IIf(Trim(ActDataEntrega.Text) = vbNullString, Null, ActDataEntrega.Text)
+                           !ID_Transportadora = ComboTransportadora.id
+                           !ID_NaturezaOperação = ComboNaturezaOperacao.id
+                           !ID_SubGrupo = ComboSubGrupo.id
+                           !ValorFrete = CDbl(IIf(Trim(txtValorFrete.Text) = vbNullString, "0", txtValorFrete.Text))
+                           !ValorSeguro = CDbl(IIf(Trim(txtValorSeguro.Text) = vbNullString, "0", txtValorSeguro.Text))
+                           !ValorDesconto = CDbl(IIf(Trim(txtValorDesconto.Text) = vbNullString, "0", txtValorDesconto.Text))
+                           !PedidoCliente = IIf(Trim(txtPedidoCliente.Text) = vbNullString, Null, txtPedidoCliente.Text)
+                           !Comprador = IIf(Trim(txtComprador.Text) = vbNullString, Null, txtComprador.Text)
+                           !ObservacaoFatura = IIf(Trim(txtObservacaoFatura.Text) = vbNullString, Null, txtObservacaoFatura.Text)
+                           !LocalEntrega = IIf(Trim(txtLocalEntrega.Text) = vbNullString, Null, txtLocalEntrega.Text)
+                           !NumeroFatura = IIf(Trim(txtFatura.Text) = vbNullString, Null, txtFatura.Text)
+                           !DataFatura = IIf(Trim(txtDataFatura.Text) = vbNullString, Null, txtDataFatura.Text)
+                           !FlagDescricaoUnicaFatura = axDescricaoUnicaFatura
+                           !DescricaoUnicaFatura = IIf(Trim(txtDescricaoFatura.Text) = vbNullString, Null, txtDescricaoFatura.Text)
+                           !FlagTipoFatura = Trim(TipoGerarFatura)
+                           If Trim(txtIDOrdemServico.Text) = vbNullString Then !ID_Situacao = 1
+                           If IsNull(!DataCadastro) Then !DataCadastro = Date
+                           .Update
+                           If InclusaoOrcamento Then .Requery
+
+                           Let IDOrcamento = !ID_Orcamento
+                           txtIDOrdemServico.Text = !ID_Orcamento
+                       'End If
+                     End With
+
+                     Rem *** ITEM DO ORÇAMENTO **************************
+                      ' S_Message "Marcando para exclusao todos os itens"
+                      '           CnnConexao.Execute "Delete * from Vendas_OrcamentosEquipamento " & _
+                      '                              "Where Vendas_OrcamentosEquipamento.ID_Orcamento=" & IDOrcamento
+                                                                       'atualiza o Cliente no Patrimonio - Só atualiza na inclusao
+                                                'atualiza o Cliente no Patrimonio - Só atualiza na inclusao
+                       Dim AxContrato As String
+                       S_Message "Gravando os detalhes do Pedido"
+                                With MSHFlexGridOrcamento
+                                     For CountDetalhes = 1 To .Rows - 1
+                                         'Se já existia o equipamento no pedido
+                                         If Trim(.TextMatrix(CountDetalhes, 14)) <> vbNullString Then
+                                             If .TextMatrix(CountDetalhes, 0) <> "" Then
+                                                    rstOrdemServicoEquipamento.MoveFirst
+                                                    rstOrdemServicoEquipamento.Find "ID_OrcamentoEquipamento = " & .TextMatrix(CountDetalhes, 14)
+                                                    If Not rstOrdemServicoEquipamento.EOF Then
+                                                         rstOrdemServicoEquipamento!ID_Orcamento = IDOrcamento
+                                                         rstOrdemServicoEquipamento!ID_Equipamento = .TextMatrix(CountDetalhes, 0)
+                                                         rstOrdemServicoEquipamento!Codigo = .TextMatrix(CountDetalhes, 1)
+                                                         rstOrdemServicoEquipamento!Descricao = IIf(Trim(.TextMatrix(CountDetalhes, 2)) = vbNullString, Null, .TextMatrix(CountDetalhes, 2))
+                                                         rstOrdemServicoEquipamento!Patrimonio = IIf(Trim(.TextMatrix(CountDetalhes, 3)) = vbNullString, Null, .TextMatrix(CountDetalhes, 3))
+                                                         rstOrdemServicoEquipamento!UnidadeMedida = IIf(Trim(.TextMatrix(CountDetalhes, 4)) = vbNullString, Null, .TextMatrix(CountDetalhes, 4))
+                                                         rstOrdemServicoEquipamento!Preco = CDbl(IIf(Trim(.TextMatrix(CountDetalhes, 5)) = vbNullString, "0", .TextMatrix(CountDetalhes, 5)))
+                                                         rstOrdemServicoEquipamento!Dias = IIf(Trim(txtDiasContrato.Text) = vbNullString, 0, txtDiasContrato.Text)
+                                                         rstOrdemServicoEquipamento!quantidade = .TextMatrix(CountDetalhes, 6)
+                                                         rstOrdemServicoEquipamento!Valor = CDbl(.TextMatrix(CountDetalhes, 7))
+                                                         rstOrdemServicoEquipamento!Desconto = CDbl(IIf(Trim(.TextMatrix(CountDetalhes, 8)) = vbNullString, "0", .TextMatrix(CountDetalhes, 8)))
+                                                         rstOrdemServicoEquipamento!Total = CDbl(.TextMatrix(CountDetalhes, 9))
+                                                         rstOrdemServicoEquipamento.Update
+                                                         rstOrdemServicoEquipamento.Requery
+                                                   End If
+                                               End If
+
+                                                     Set cmdAtualizaPatrimonio.ActiveConnection = CnnConexao
+                                                         cmdAtualizaPatrimonio.CommandText = "SPVendas_ReturnPatrimonioCliente"
+                                                     Set rstAtualizaPatrimonio = cmdAtualizaPatrimonio.Execute(, Array(.TextMatrix(CountDetalhes, 0), .TextMatrix(CountDetalhes, 3)), adCmdStoredProc)
+                                                     If rstAtualizaPatrimonio.RecordCount > 0 Then
+                                                               Dim IDPedido As Long
+                                                               If rstAtualizaPatrimonio!ID_Pedido <> vbNullString Then
+                                                                     IDPedido = rstAtualizaPatrimonio!ID_Pedido
+                                                                     If IDPedido = 0 Then
+                                                                           AxContrato = txtContrato.Text & "/" & txtSubContrato.Text
+                                                                           CnnConexao.Execute "Update Vendas_CadastroProdutosPatrimonio set ID_Cliente = " & ComboCliente.id & ", " & _
+                                                                                              " ID_Obra = " & comboObra.id & ", " & _
+                                                                                              " ID_Pedido = " & txtIDOrdemServico.Text & ", " & _
+                                                                                              " Contrato = '" & AxContrato & "' " & _
+                                                                                              " Where ID_Produto = " & .TextMatrix(CountDetalhes, 0) & " and Patrimonio = '" & .TextMatrix(CountDetalhes, 3) & "'"
+                                                                    Else
+                                                                           CnnConexao.Execute "Update Vendas_CadastroProdutosPatrimonio set ID_Obra = " & comboObra.id & _
+                                                                                              " Where ID_Produto = " & .TextMatrix(CountDetalhes, 0) & " and Patrimonio = '" & .TextMatrix(CountDetalhes, 3) & "'"
+
+
+                                                                           'Verifica mais uma vez se há ID_obra com zero
+                                                                           Set cmdVerificaObraZero.ActiveConnection = CnnConexao
+                                                                                cmdVerificaObraZero.CommandText = "SP_ReturnPatrimoniosComObraZero"
+                                                                            Set rstVerificaObraZero = cmdVerificaObraZero.Execute(, , adCmdStoredProc)
+                                                                            If rstVerificaObraZero.RecordCount > 0 Then
+                                                                                rstVerificaObraZero.MoveFirst
+                                                                               Do While Not rstVerificaObraZero.EOF
+                                                                                  CnnConexao.Execute "Update Vendas_CadastroProdutosPatrimonio set ID_Obra = " & rstVerificaObraZero!ObraPedido & _
+                                                                                                     " Where ID_Patrimonio = " & rstVerificaObraZero!ID_Patrimonio
+                                                                                   rstVerificaObraZero.MoveNext
+                                                                               Loop
+                                                                            End If
+
+                                                '                           'Verifica mais uma vez se há ID_Cliente com zero
+                                                                            Set cmdVerificaClienteZero.ActiveConnection = CnnConexao
+                                                                                   cmdVerificaClienteZero.CommandText = "SP_ReturnPatrimoniosComClienteZero"
+                                                                            Set rstVerificaClienteZero = cmdVerificaClienteZero.Execute(, , adCmdStoredProc)
+                                                                            If rstVerificaClienteZero.RecordCount > 0 Then
+                                                                               rstVerificaClienteZero.MoveFirst
+                                                                               Do While Not rstVerificaClienteZero.EOF
+                                                                                        CnnConexao.Execute "Update Vendas_CadastroProdutosPatrimonio set ID_Cliente = " & rstVerificaClienteZero!ClientePedido & _
+                                                                                                            " Where ID_Patrimonio = " & rstVerificaClienteZero!ID_Patrimonio
+
+                                                                                   rstVerificaClienteZero.MoveNext
+                                                                               Loop
+                                                                            End If
+                                                                     End If
+                                                                 End If
+                                                       End If
+
+                                         Else
+
+                                                If Trim(.TextMatrix(CountDetalhes, 1)) <> vbNullString Then
+                                                     rstOrdemServicoEquipamento.AddNew
+                                                     rstOrdemServicoEquipamento!ID_Empresa = EmpresaID
+                                                     rstOrdemServicoEquipamento!ID_Orcamento = IDOrcamento
+                                                     rstOrdemServicoEquipamento!ID_Equipamento = .TextMatrix(CountDetalhes, 0)
+                                                     rstOrdemServicoEquipamento!Codigo = .TextMatrix(CountDetalhes, 1)
+                                                     rstOrdemServicoEquipamento!Descricao = IIf(Trim(.TextMatrix(CountDetalhes, 2)) = vbNullString, Null, .TextMatrix(CountDetalhes, 2))
+                                                     rstOrdemServicoEquipamento!Patrimonio = IIf(Trim(.TextMatrix(CountDetalhes, 3)) = vbNullString, Null, .TextMatrix(CountDetalhes, 3))
+                                                     rstOrdemServicoEquipamento!UnidadeMedida = IIf(Trim(.TextMatrix(CountDetalhes, 4)) = vbNullString, Null, .TextMatrix(CountDetalhes, 4))
+                                                     rstOrdemServicoEquipamento!Preco = CDbl(IIf(Trim(.TextMatrix(CountDetalhes, 5)) = vbNullString, "0", .TextMatrix(CountDetalhes, 5)))
+                                                     rstOrdemServicoEquipamento!Dias = IIf(Trim(txtDiasContrato.Text) = vbNullString, 0, txtDiasContrato.Text)
+                                                     rstOrdemServicoEquipamento!quantidade = .TextMatrix(CountDetalhes, 6)
+                                                     rstOrdemServicoEquipamento!Valor = CDbl(.TextMatrix(CountDetalhes, 7))
+                                                     rstOrdemServicoEquipamento!Desconto = CDbl(IIf(Trim(.TextMatrix(CountDetalhes, 8)) = vbNullString, "0", .TextMatrix(CountDetalhes, 8)))
+                                                     rstOrdemServicoEquipamento!Total = CDbl(.TextMatrix(CountDetalhes, 9))
+                                                     rstOrdemServicoEquipamento!QuantidadeDevolvida = 0
+                                                     If IsNull(rstOrdemServicoEquipamento!DataCadastro) Then rstOrdemServicoEquipamento!DataCadastro = Date
+                                                     rstOrdemServicoEquipamento.Update
+                                                     rstOrdemServicoEquipamento.Requery
+                                                     TotalReposicao = TotalReposicao + (.TextMatrix(CountDetalhes, 6) * CDbl(IIf(Trim(.TextMatrix(CountDetalhes, 5)) = vbNullString, "0", .TextMatrix(CountDetalhes, 5))))
+
+
+                                               End If
+
+                                                      Set cmdAtualizaPatrimonio.ActiveConnection = CnnConexao
+                                                           cmdAtualizaPatrimonio.CommandText = "SPVendas_ReturnPatrimonioCliente"
+                                                      Set rstAtualizaPatrimonio = cmdAtualizaPatrimonio.Execute(, Array(.TextMatrix(CountDetalhes, 0), .TextMatrix(CountDetalhes, 3)), adCmdStoredProc)
+                                                      If rstAtualizaPatrimonio.RecordCount > 0 Then
+                                                               AxContrato = txtContrato.Text & "/" & txtSubContrato.Text
+                                                               CnnConexao.Execute "Update Vendas_CadastroProdutosPatrimonio set ID_Cliente = " & ComboCliente.id & ", " & _
+                                                                                  " ID_Obra = " & comboObra.id & ", " & _
+                                                                                  " ID_Pedido = " & txtIDOrdemServico.Text & ", " & _
+                                                                                  " Contrato = '" & AxContrato & "' " & _
+                                                                                  " Where ID_Produto = " & .TextMatrix(CountDetalhes, 0) & " and Patrimonio = '" & .TextMatrix(CountDetalhes, 3) & "'"
+                                                       End If
+                                           End If
+                                       Next
+                                 End With
+
+                        Rem *** ITEM - ACESSORIOS **************************
+                        S_Message "Marcando para exclusao todos os itens"
+                                  CnnConexao.Execute "Delete * from Vendas_OrcamentosAcessorios " & _
+                                                     "Where Vendas_OrcamentosAcessorios.ID_Orcamento=" & IDOrcamento
+
+                        S_Message "Gravando os detalhes do Pedido"
+                                  Dim ValorReposicao As Double
+                                  With MSHFlexGridAcessorios
+                                       For CountDetalhes = 1 To .Rows - 1
+                                           If Trim(.TextMatrix(CountDetalhes, 0)) <> vbNullString Then
+                                              rstOrdemServicoAcessorios.AddNew
+                                              rstOrdemServicoAcessorios!ID_Empresa = EmpresaID
+                                              rstOrdemServicoAcessorios!ID_Orcamento = IDOrcamento
+                                              rstOrdemServicoAcessorios!ID_Acessorio = .TextMatrix(CountDetalhes, 0)
+                                              rstOrdemServicoAcessorios!Codigo = IIf(Trim(.TextMatrix(CountDetalhes, 1)) = vbNullString, vbNullString, .TextMatrix(CountDetalhes, 1))
+                                              rstOrdemServicoAcessorios!Descricao = IIf(Trim(.TextMatrix(CountDetalhes, 2)) = vbNullString, Null, .TextMatrix(CountDetalhes, 2))
+                                              rstOrdemServicoAcessorios!Unidade = IIf(Trim(.TextMatrix(CountDetalhes, 3)) = vbNullString, Null, .TextMatrix(CountDetalhes, 3))
+                                              rstOrdemServicoAcessorios!quantidade = .TextMatrix(CountDetalhes, 4)
+                                              rstOrdemServicoAcessorios!Valor = CDbl(.TextMatrix(CountDetalhes, 5))
+                                              rstOrdemServicoAcessorios!Desconto = CDbl(IIf(Trim(.TextMatrix(CountDetalhes, 6)) = vbNullString, "0", .TextMatrix(CountDetalhes, 6)))
+                                              rstOrdemServicoAcessorios!Total = CDbl(.TextMatrix(CountDetalhes, 7))
+                                              rstOrdemServicoAcessorios!QuantidadeDevolvida = 0
+                                              If IsNull(rstOrdemServicoAcessorios!DataCadastro) Then rstOrdemServicoAcessorios!DataCadastro = Date
+                                              rstOrdemServicoAcessorios.Update
+                                              rstOrdemServicoAcessorios.Requery
+                                              ValorReposicao = IIf(.TextMatrix(CountDetalhes, 9) = "", 0, .TextMatrix(CountDetalhes, 9))
+                                              TotalReposicao = TotalReposicao + (.TextMatrix(CountDetalhes, 4) * ValorReposicao)
+                                           End If
+                                        Next
+                                  End With
+                         Rem ***********************************************
+
+                         'grava os dados da Fatura
+                         CnnConexao.Execute "Delete * from Vendas_OrcamentosFaturas " & _
+                                            "Where ID_orcamento = " & txtIDOrdemServico.Text
+
+                         For CountDetalhes = 1 To MSHFlexGridPagamento.Rows - 1
+                                If MSHFlexGridPagamento.TextMatrix(CountDetalhes, 1) <> vbNullString Then
+                                   Let IncluirFatura = "Insert Into Vendas_OrcamentosFaturas (ID_Empresa, ID_Orcamento, DataVencimento, Valor, DataCadastro) " & _
+                                                     "Values " & _
+                                                     "(" & EmpresaID & ", " & txtIDOrdemServico.Text & ", '" & MSHFlexGridPagamento.TextMatrix(CountDetalhes, 1) & "', " & Replace(Replace(MSHFlexGridPagamento.TextMatrix(CountDetalhes, 0), ".", ""), ",", ".") & ",'" & Date & "')"
+                                   CnnConexao.Execute (IncluirFatura)
+                                End If
+                         Next
+                         'Recalcula o Valor de Reposição
+                         FCalculaTotalReposicaoEquipamentos
+
+                         CnnConexao.Execute "Update Vendas_Orcamentos Set TotalReposicao = " & Replace(Replace(TotalReposicao, ".", ""), ",", ".") & _
+                                            " Where ID_Orcamento = " & IDOrcamento
+
+                         'Se o valor do Orçamento for Alterado - Alterar o Valor da Fatura e no Financeiro
+                         Dim TotalConsistencia As Double
+                         TotalConsistencia = rstOrdemServico!TotalEquipamento + rstOrdemServico!TotalAcessorios + rstOrdemServico!ValorFrete + rstOrdemServico!ValorSeguro - rstOrdemServico!ValorDesconto
+                         If Format(rstOrdemServico!TotalOrcamento, cMaskCurrency) <> Format(TotalConsistencia, cMaskCurrency) Then
+                            'MsgBox "EFETUANDO AJUSTE DE VALOR. VALOR TOTAL DIVERGENTE "
+                             CnnConexao.Execute "Update Vendas_Orcamentos Set TotalOrcamento = " & Replace(Replace(TotalConsistencia, ".", ""), ",", ".") & _
+                                                " Where ID_Orcamento = " & IDOrcamento
+                         End If
+
+                         'Atualizar Sempre o Valor da Fatura e no Financeiro
+                         If txtFatura.Text <> "" And EmpresaNome = "A. G Locação de Maquinas e Equipamentos Eireli. EPP" Then
+                            If FrameFatura.Caption = "Fatura Unificada" Then
+                                   'Atualiza o Valor do Contrato Na Fatura Unificada
+                                   CnnConexao.Execute "Update Vendas_OrcamentosFaturasUnificadasContratos set " & _
+                                                      " Valor = " & Replace(Replace(LabelTotalOrcamento.Caption, ".", ""), ",", ".") & _
+                                                      " Where Contrato = '" & txtContrato.Text & "/" & txtSubContrato.Text & "'"
+
+                                   Dim rstContratosUnificados As New ADODB.Recordset
+                                   Dim cmdContratosUnificados As New ADODB.Command
+                                   Dim TotalFatura As Double
+                                   Dim TotalDesconto As Double
+                                   Dim TotalFrete As Double
+
+                                   Set cmdContratosUnificados.ActiveConnection = CnnConexao
+                                       cmdContratosUnificados.CommandText = "SPVendas_ReturnContratosFaturaUnificada"
+                                   Set rstContratosUnificados = cmdContratosUnificados.Execute(, txtFatura.Text, adCmdStoredProc)
+                                   If rstContratosUnificados.RecordCount > 0 Then
+                                      rstContratosUnificados.MoveFirst
+                                      Do While Not rstContratosUnificados.EOF
+                                               TotalFatura = TotalFatura + rstContratosUnificados!Valor
+                                               TotalDesconto = TotalDesconto + rstContratosUnificados!ValorDesconto
+                                               TotalFrete = TotalFrete + rstContratosUnificados!ValorFrete
+                                               rstContratosUnificados.MoveNext
+                                       Loop
+                                   End If
+                                   'TotalFatura = TotalFatura + TotalFrete - TotalDesconto
+
+                                   CnnConexao.Execute "Update Vendas_OrcamentosFaturasUnificadas set " & _
+                                                       "TotalFatura = " & Replace(Replace(TotalFatura, ".", ""), ",", ".") & ", " & _
+                                                       "Parcela1 = " & Replace(Replace(TotalFatura, ".", ""), ",", ".") & ", " & _
+                                                       "TotalFrete = " & Replace(Replace(TotalFrete, ".", ""), ",", ".") & ", " & _
+                                                       "TotalDesconto = " & Replace(Replace(TotalDesconto, ".", ""), ",", ".") & _
+                                                       " Where NumeroFatura = '" & txtFatura.Text & "'"
+
+
+
+                            Else
+                                    CnnConexao.Execute "Update Vendas_OrcamentosFaturas set Valor = " & Replace(Replace(LabelTotalOrcamento.Caption, ".", ""), ",", ".") & _
+                                                       " Where ID_Orcamento = " & IDOrcamento
+                            End If
+                            CnnConexao.Execute "Update Financeiro_Financas set Valor = " & Replace(Replace(LabelTotalOrcamento.Caption, ".", ""), ",", ".") & _
+                                               " Where ID_Pedido = " & txtIDOrdemServico.Text
+                         End If
+
+                         CnnConexao.CommitTrans
+                         If Not Silent Then MsgBox "Pedido Atualizado com Sucesso!", vbExclamation + vbOKOnly, "Atualização de Dados"
+                         rstOrdemServico.Close
+                         Set rstOrdemServico = Nothing
+
+                         Set rstOrdemServico = CreateObject("ADODB.RecordSet")
+                         Set rstOrdemServico.ActiveConnection = CnnConexao
+                             rstOrdemServico.Open sqlOrcamento, , adOpenKeyset, adCmdTable
+
+                         If FlagModuloMObile Then ExportarPedidos
+                         txtAutomatico.Text = txtIDOrdemServico.Text
+
+                        'If Not GerouFatura Then
+                        '          MsgBox "Pedido Atualizado com Sucesso!", vbExclamation + vbOKOnly, "Atualização de Dados"
+                        '         SToNew
+                        '         rstOrdemServico.MoveLast
+                        '         SToLoad
+                        ' End If
+GoSToSave:
+        S_EndOFMessage
+        Exit Sub
+
+errGoSToSave:
+         CnnConexao.RollbackTrans
+         MsgBox "Houve um erro ao gravar a Ordem de Serviço. Verifique os dados informados!", vbExclamation + vbOKOnly, "Consistência de Dados"
+
+        rstOrdemServico.Close
+
+    Set rstOrdemServico = CreateObject("ADODB.RecordSet")
+    Set rstOrdemServico.ActiveConnection = CnnConexao
+    rstOrdemServico.Open sqlOrcamento, , adOpenKeyset, adCmdTable
+    S_EndOFMessage

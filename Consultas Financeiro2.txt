@@ -1,0 +1,14 @@
+SP_Return_FinanceiroReceitas
+
+SELECT Financeiro_Financas.ID_Financas, Financeiro_Financas.ID_Financas AS Lancamento, Financeiro_Financas.DataVencimento, Financeiro_Financas.Valor, Financeiro_Financas.NotaFiscal, Financeiro_Financas.Documento, Cadastro_Clientes.Nome
+FROM Financeiro_Financas LEFT JOIN Cadastro_Clientes ON Financeiro_Financas.ID_Estabelecimento = Cadastro_Clientes.ID_Cliente
+WHERE (((Financeiro_Financas.FlagOperacao)=True) AND ((Financeiro_Financas.FlagCancelado)=False))
+ORDER BY Financeiro_Financas.DataVencimento;
+
+SP_Return_FinanceiroDespesas
+
+SELECT Financeiro_Financas.ID_Financas, Financeiro_Financas.ID_Financas AS Lancamento, Financeiro_Financas.DataVencimento, Financeiro_Financas.Valor, Financeiro_Financas.NotaFiscal, Financeiro_Financas.Documento, Cadastro_Fornecedor.Nome
+FROM Financeiro_Financas LEFT JOIN Cadastro_Fornecedor ON Financeiro_Financas.ID_Estabelecimento = Cadastro_Fornecedor.ID_Fornecedores
+WHERE (((Financeiro_Financas.FlagOperacao)=False) AND ((Financeiro_Financas.FlagCancelado)=False))
+ORDER BY Financeiro_Financas.DataVencimento;
+

@@ -1,0 +1,7 @@
+Contrato
+- nao traz acessorios   ok
+- nao traz dados da obra  ok
+- inserir CEI no endereco da obra   ok
+- periodo do contrato soma dias -1  ok
+- vencimento da fatura soma dias -1 ok
+- Pedido Locação  qdo renova Renovação  ok

@@ -1,0 +1,139 @@
+[Bootstrap]
+SetupTitle=Install
+SetupText=Copying Files, please stand by.
+CabFile=HBS Loc.CAB
+Spawn=Setup1.exe
+Uninstal=st6unst.exe
+TmpDir=msftqws.pdw
+Cabs=1
+
+[Bootstrap Files]
+File1=@VB6STKIT.DLL,$(WinSysPathSysFile),,,7/15/00 12:00:00 AM,101888,6.0.84.50
+File2=@COMCAT.DLL,$(WinSysPathSysFile),$(DLLSelfRegister),,5/31/98 12:00:00 AM,22288,4.71.1460.1
+File3=@ASYCFILT.DLL,$(WinSysPathSysFile),,,3/8/99 12:00:00 AM,147728,2.40.4275.1
+File4=@OLEPRO32.DLL,$(WinSysPathSysFile),$(DLLSelfRegister),,3/8/99 12:00:00 AM,164112,5.0.4275.1
+File5=@OLEAUT32.DLL,$(WinSysPathSysFile),$(DLLSelfRegister),,4/12/00 12:00:00 AM,598288,2.40.4275.1
+File6=@STDOLE2.TLB,$(WinSysPathSysFile),$(TLBRegister),,6/3/99 12:00:00 AM,17920,2.40.4275.1
+File7=@msvbvm60.dll,$(WinSysPathSysFile),$(DLLSelfRegister),,7/13/09 10:15:50 PM,1386496,6.0.98.15
+
+[IconGroups]
+Group0=Install
+PrivateGroup0=-1
+Parent0=$(Programs)
+
+[Install]
+Icon1=""HBS Loc.exe""
+Title1=Install
+StartIn1=$(AppPath)
+
+[Setup]
+Title=Install
+DefaultDir=$(ProgramFiles)\HBS Locação
+AppExe=HBS Loc.exe
+AppToUninstall=HBS Loc.exe
+
+[Setup1 Files]
+File1=@2.REG,$(AppPath),2.REG,,7/1/22 11:53:21 AM,161,0.0.0.0
+File2=@1.REG,$(AppPath),1.REG,,7/1/22 11:52:52 AM,161,0.0.0.0
+File3=@0.REG,$(AppPath),0.REG,,7/1/22 11:52:26 AM,161,0.0.0.0
+File4=@MDAC_TYP.EXE,$(AppPath),,$(Shared),6/26/98 12:00:00 AM,8124720,4.71.1015.0
+File5=@FM20.DLL,$(WinSysPath),$(DLLSelfRegister),$(Shared),8/4/09 7:52:22 PM,1193832,12.0.6510.5004
+File6=@MSCOMCTL.OCX,$(WinSysPath),$(DLLSelfRegister),$(Shared),1/13/17 5:02:24 PM,1070232,6.1.98.46
+File7=@mcpbarv2.ocx,$(WinSysPath),$(DLLSelfRegister),$(Shared),9/4/00 2:42:10 PM,163840,1.0.0.2
+File8=@mcbuttonsv102.ocx,$(WinSysPath),$(DLLSelfRegister),$(Shared),5/13/02 6:34:46 PM,602112,1.0.0.2
+File9=@MSWINSCK.OCX,$(WinSysPath),$(DLLSelfRegister),$(Shared),3/9/04 12:00:00 AM,124688,6.1.97.82
+File10=@mctopbanner.ocx,$(WinSysPath),$(DLLSelfRegister),$(Shared),8/8/00 4:11:56 PM,151552,1.0.0.0
+File11=@ActiveDate.ocx,$(WinSysPath),$(DLLSelfRegister),$(Shared),4/20/99 7:27:04 PM,110592,1.2.0.14
+File12=@SimpleCombo.ocx,$(WinSysPath),$(DLLSelfRegister),$(Shared),10/30/01 8:47:00 AM,32768,1.0.0.37
+File13=@MSCOMCT2.OCX,$(WinSysPath),$(DLLSelfRegister),$(Shared),3/9/04 12:00:00 AM,662288,6.1.97.82
+File14=@msmask32.ocx,$(WinSysPath),$(DLLSelfRegister),$(Shared),4/5/01 10:43:20 AM,166600,6.0.84.18
+File15=@msstdfmt.dll,$(WinSysPath),$(DLLSelfRegister),$(Shared),2/23/04 12:00:00 AM,119808,6.1.97.82
+File16=@MSHFLXGD.OCX,$(WinSysPath),$(DLLSelfRegister),$(Shared),3/9/04 12:00:00 AM,440352,6.0.88.4
+File17=@tabctl32.ocx,$(WinSysPath),$(DLLSelfRegister),$(Shared),3/9/04 12:00:00 AM,224016,6.1.97.82
+File18=@comdlg32.ocx,$(WinSysPath),$(DLLSelfRegister),$(Shared),3/9/04 12:00:00 AM,152848,6.1.97.82
+File19=@COMCT332.OCX,$(WinSysPath),$(DLLSelfRegister),$(Shared),3/9/04 12:00:00 AM,416528,6.7.0.9782
+File20=@mciconmenu.ocx,$(WinSysPath),$(DLLSelfRegister),$(Shared),11/5/00 9:11:14 PM,167936,1.0.0.0
+File21=@BoletoX.ocx,$(AppPath),,$(Shared),3/19/19 6:26:42 PM,5965824,1.0.0.0
+File22=@ieframe.dll,$(WinSysPath),$(DLLSelfRegister),$(Shared),12/16/19 8:56:50 PM,13838336,11.0.9600.19597
+File23=@msscript.ocx,$(WinSysPath),$(DLLSelfRegister),$(Shared),7/13/09 10:14:10 PM,95232,1.0.7600.16385
+File24=@msxml6.dll,$(WinSysPath),$(DLLSelfRegister),$(Shared),7/13/19 5:34:05 AM,1391616,6.30.7601.24498
+File25=@Zuardina.dll,$(WinSysPath),$(DLLSelfRegister),$(Shared),10/7/07 11:43:58 PM,24576,1.0.0.0
+File26=@MSVCRT.DLL,$(WinSysPath),,$(Shared),2/17/04 12:00:00 AM,278581,6.0.9782.0
+File27=@scrrun.dll,$(WinSysPath),$(DLLSelfRegister),$(Shared),10/27/18 12:27:24 AM,164352,5.8.7601.24288
+File28=@msadox.dll,$(WinSysPath),$(DLLSelfRegister),$(Shared),9/3/15 2:57:12 PM,372736,6.1.7601.17857
+File29=@keycode.dll,$(CommonFiles)\Crystal Decisions\2.0\bin,$(dllSelfRegister),$(Shared),11/15/02 12:13:22 AM,221184,9.0.0.281
+File30=@u2dapp.dll,$(CommonFiles)\Crystal Decisions\2.0\bin,,$(Shared),11/14/02 8:41:52 PM,53248,9.2.0.543
+File31=@u2dpost.dll,$(CommonFiles)\Crystal Decisions\2.0\bin,,$(Shared),11/14/02 8:42:14 PM,118784,9.2.0.543
+File32=@u2ddisk.dll,$(CommonFiles)\Crystal Decisions\2.0\bin,,$(Shared),11/14/02 8:41:44 PM,49152,9.2.0.542
+File33=@u2fxml.dll,$(CommonFiles)\Crystal Decisions\2.0\bin,,$(Shared),11/14/02 8:39:48 PM,233472,9.2.0.557
+File34=@u2ftext.dll,$(CommonFiles)\Crystal Decisions\2.0\bin,,$(Shared),11/14/02 8:40:22 PM,155648,9.2.0.553
+File35=@u2fsepv.dll,$(CommonFiles)\Crystal Decisions\2.0\bin,,$(Shared),11/14/02 8:41:38 PM,135168,9.2.0.30
+File36=@u2fcr.dll,$(CommonFiles)\Crystal Decisions\2.0\bin,,$(Shared),11/14/02 8:41:10 PM,77824,9.2.0.539
+File37=@crtslv.dll,$(CommonFiles)\Crystal Decisions\2.0\bin,$(dllSelfRegister),$(Shared),11/15/02 12:11:08 AM,30793,9.2.1.142
+File38=@ExportModeller.dll,$(CommonFiles)\Crystal Decisions\2.0\bin,$(dllSelfRegister),$(Shared),11/14/02 8:38:16 PM,495688,9.2.0.559
+File39=@crxf_pdf.dll,$(CommonFiles)\Crystal Decisions\2.0\bin,,$(Shared),11/14/02 8:38:34 PM,389175,9.2.0.565
+File40=@crxf_xls.dll,$(CommonFiles)\Crystal Decisions\2.0\bin,,$(Shared),7/12/02 1:28:36 AM,405571,9.2.0.650
+File41=@crxf_wordw.dll,$(CommonFiles)\Crystal Decisions\2.0\bin,,$(Shared),11/14/02 8:38:54 PM,163897,9.2.0.567
+File42=@crxf_rtf.dll,$(CommonFiles)\Crystal Decisions\2.0\bin,,$(Shared),11/14/02 8:38:44 PM,163895,9.2.0.567
+File43=@exlate32.dll,$(CommonFiles)\Crystal Decisions\2.0\bin,,$(Shared),7/4/02 4:10:40 PM,671801,9.2.0.528
+File44=@querybuilder.dll,$(CommonFiles)\Crystal Decisions\2.0\bin,,$(Shared),12/29/02 8:45:44 PM,176199,9.2.0.511
+File45=@crdb_odbc.dll,$(CommonFiles)\Crystal Decisions\2.0\bin,,$(Shared),12/29/02 8:48:18 PM,382028,9.2.0.581
+File46=@crdb_dao.dll,$(CommonFiles)\Crystal Decisions\2.0\bin,,$(Shared),11/14/02 8:44:34 PM,217152,9.2.0.493
+File47=@crdb_ado.dll,$(CommonFiles)\Crystal Decisions\2.0\bin,,$(Shared),12/29/02 8:46:26 PM,372800,9.2.0.523
+File48=@crqe.dll,$(CommonFiles)\Crystal Decisions\2.0\bin,$(dllSelfRegister),$(Shared),1/9/03 9:15:46 PM,1433673,9.2.0.595
+File49=@Implode.dll,$(CommonFiles)\Crystal Decisions\2.0\bin,,$(Shared),12/1/96 8:00:00 PM,18944,1.0.0.1
+File50=@sscsdk80.dll,$(CommonFiles)\Crystal Decisions\2.0\bin,,$(Shared),9/6/02 12:59:02 PM,1269760,2.3.6.11
+File51=@u25samp1.dll,$(CommonFiles)\Crystal Decisions\2.0\bin,,$(Shared),11/15/02 2:23:40 AM,24576,9.2.2.15
+File52=@u25dts.dll,$(CommonFiles)\Crystal Decisions\2.0\bin,,$(Shared),11/15/02 2:23:06 AM,24576,9.2.2.8
+File53=@u252000.dll,$(CommonFiles)\Crystal Decisions\2.0\bin,,$(Shared),11/15/02 2:22:56 AM,24576,9.2.2.7
+File54=@u2lfinra.dll,$(CommonFiles)\Crystal Decisions\2.0\bin,,$(Shared),11/15/02 2:23:30 AM,69632,9.2.2.4
+File55=@u2lexch.dll,$(CommonFiles)\Crystal Decisions\2.0\bin,,$(Shared),11/15/02 2:23:22 AM,28672,9.2.2.16
+File56=@u2ldts.dll,$(CommonFiles)\Crystal Decisions\2.0\bin,,$(Shared),11/15/02 2:23:14 AM,24576,9.2.2.5
+File57=@u2lcom.dll,$(CommonFiles)\Crystal Decisions\2.0\bin,,$(Shared),11/15/02 2:22:20 AM,106496,9.2.2.5
+File58=@u2l2000.dll,$(CommonFiles)\Crystal Decisions\2.0\bin,,$(Shared),11/15/02 2:22:28 AM,24576,9.2.2.8
+File59=@ufmanager.dll,$(CommonFiles)\Crystal Decisions\2.0\bin,,$(Shared),11/15/02 2:25:18 AM,225280,9.0.0.1
+File60=@crtowords_en.dll,$(CommonFiles)\Crystal Decisions\2.0\bin,,$(Shared),11/15/02 2:23:48 AM,24576,9.2.2.14
+File61=@unicows.dll,$(CommonFiles)\Crystal Decisions\2.0\bin,,$(Shared),6/7/02 11:32:56 PM,237936,1.0.3626.0
+File62=@craxdrt9.dll,$(CommonFiles)\Crystal Decisions\2.0\bin,$(dllSelfRegister),$(Shared),7/14/02 6:42:22 PM,6135873,9.2.0.448
+File63=@crviewer9.dll,$(CommonFiles)\Crystal Decisions\2.0\bin,$(DLLSelfRegister),$(Shared),7/4/02 8:14:30 PM,770816,9.2.0.528
+File64=@msimg32.dll,$(WinSysPath),$(DLLSelfRegister),$(Shared),11/5/19 6:25:17 PM,4608,6.1.7601.24535
+File65=@HBS Loc.exe,$(AppPath),,$(Shared),7/1/22 10:38:14 AM,9252864,2.0.0.1440
+
+; The following lines may be deleted in order to obtain extra 
+; space for customizing this file on a full installation diskette.
+; 
+; XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+; XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+; XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+; XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+; XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+; XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+; XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+; XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+; XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+; XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+; XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+; XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+; XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+; XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+; XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+; XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+; XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+; XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+; XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+; XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+; XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+; XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+; XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+; XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+; XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+; XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+; XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+; XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+; XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+; XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+; XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+; XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+; XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+; XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+; XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX

@@ -1,0 +1,20 @@
+SP_ReturnComissoesLocacoes
+
+SELECT Vendas_Orcamentos.ID_Orcamento, Vendas_Orcamentos.ID_Vendedor, Cadastro_Clientes.Nome, Vendas_Orcamentos.Contrato & "/" & Vendas_Orcamentos.SubContrato AS Contrato, Vendas_Orcamentos.SubContrato, Vendas_Orcamentos.NumeroFatura, Vendas_Orcamentos.DataFatura, Vendas_Orcamentos.DataInicioContrato, Vendas_Orcamentos.DiasContrato, Vendas_Orcamentos.Situacao, Vendas_Orcamentos.TotalOrcamento, Vendas_Orcamentos.TotalOrcamento*(Vendas_CadastroRepresentante.ComissaoLocacao/100) AS Comissao
+FROM (Vendas_Orcamentos LEFT JOIN Cadastro_Clientes ON Vendas_Orcamentos.ID_Cliente = Cadastro_Clientes.ID_Cliente) LEFT JOIN Vendas_CadastroRepresentante ON Vendas_Orcamentos.ID_Vendedor = Vendas_CadastroRepresentante.ID_Representante
+WHERE (((Vendas_Orcamentos.DataFatura)>=[argDataInicial] And (Vendas_Orcamentos.DataFatura)<=[ArgDataFinal])) OR (((Vendas_Orcamentos.SubContrato)="01"));
+
+
+SP_ReturnComissoesLocacoes
+
+SELECT Vendas_Orcamentos.ID_Orcamento, Vendas_Orcamentos.ID_Vendedor, Cadastro_Clientes.Nome, Vendas_Orcamentos.Contrato & "/" & Vendas_Orcamentos.SubContrato AS Contrato, Vendas_Orcamentos.SubContrato, Vendas_Orcamentos.NumeroFatura, Vendas_Orcamentos.DataFatura, Vendas_Orcamentos.DataInicioContrato, Vendas_Orcamentos.DiasContrato, Vendas_Orcamentos.Situacao, Vendas_Orcamentos.TotalOrcamento, Vendas_Orcamentos.TotalOrcamento*(Vendas_CadastroRepresentante.ComissaoLocacao/100) AS Comissao
+FROM (Vendas_Orcamentos LEFT JOIN Cadastro_Clientes ON Vendas_Orcamentos.ID_Cliente = Cadastro_Clientes.ID_Cliente) LEFT JOIN Vendas_CadastroRepresentante ON Vendas_Orcamentos.ID_Vendedor = Vendas_CadastroRepresentante.ID_Representante
+WHERE (((Vendas_Orcamentos.DataFatura)>=[argDataInicial] And (Vendas_Orcamentos.DataFatura)<=[ArgDataFinal])) OR (((Vendas_Orcamentos.SubContrato)="01"));
+
+
+SP_ReturnComissoesManutencao
+SELECT Eventos_OrcamentosManutencao.ID_OrcamentoManutencao, Eventos_OrcamentosManutencao.ID_Vendedor, Cadastro_Clientes.Nome, Eventos_OrcamentosManutencao.Contrato, Eventos_OrcamentosManutencao.NumeroFatura, Eventos_OrcamentosManutencao.DataFatura, Eventos_OrcamentosManutencao.TotalOrcamento ,Eventos_OrcamentosManutencao.TotalOrcamento * (Vendas_CadastroRepresentante.ComissaoManutencao/100) as Comissao
+FROM (Eventos_OrcamentosManutencao LEFT JOIN Cadastro_Clientes ON Eventos_OrcamentosManutencao.ID_Cliente = Cadastro_Clientes.ID_Cliente) LEFT JOIN Vendas_CadastroRepresentante ON Eventos_OrcamentosManutencao.ID_Vendedor = Vendas_CadastroRepresentante.ID_Representante
+WHERE (((Eventos_OrcamentosManutencao.FlagExclusao)=False));
+
+

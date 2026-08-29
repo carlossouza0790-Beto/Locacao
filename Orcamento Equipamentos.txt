@@ -1,0 +1,17 @@
+Tabelas
+Eventos_OrcamentosEquipamentos
+Eventos_OrcamentosEquipamentosItens
+
+Pesquisa_OrcamentosEquipamentos
+
+SELECT Eventos_OrcamentosEquipamentos.ID_OrcamentoEquipamentos, Eventos_OrcamentosEquipamentos.Obra, Eventos_OrcamentosEquipamentos.Cliente
+FROM Eventos_OrcamentosEquipamentos
+WHERE (((Eventos_OrcamentosEquipamentos.FlagExclusao)=False))
+ORDER BY Eventos_OrcamentosEquipamentos.Cliente;
+
+SP_ReturnOrcamentoEquipamentosItens
+SELECT Eventos_OrcamentosEquipamentosItens.ID_OrcamentoEquipamento, Eventos_OrcamentosEquipamentosItens.Equipamento, Eventos_OrcamentosEquipamentosItens.Periodo, Eventos_OrcamentosEquipamentosItens.Quantidade, Eventos_OrcamentosEquipamentosItens.ValorUnitario, Eventos_OrcamentosEquipamentosItens.Desconto, Eventos_OrcamentosEquipamentosItens.ValorTotal
+FROM Eventos_OrcamentosEquipamentosItens
+WHERE (((Eventos_OrcamentosEquipamentosItens.ID_OrcamentoEquipamento)=[argID]) AND ((Eventos_OrcamentosEquipamentosItens.FlagExclusao)=False));
+
+

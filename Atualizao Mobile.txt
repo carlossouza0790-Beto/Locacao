@@ -1,0 +1,27 @@
+Cadastro_Empresas
+
+URLMobile
+
+
+SP_ReturnCurvaABCClientesOrcamentos
+
+SELECT Vendas_Orcamentos.ID_Cliente, Cadastro_Clientes.Nome AS Cliente, Sum(Vendas_Orcamentos.TotalOrcamento) AS Total
+FROM Vendas_Orcamentos LEFT JOIN Cadastro_Clientes ON Vendas_Orcamentos.ID_Cliente = Cadastro_Clientes.ID_Cliente
+WHERE (((Vendas_Orcamentos.DataInicioContrato)>=[argDataInicial] And (Vendas_Orcamentos.DataInicioContrato)<=[argDataFinal]))
+GROUP BY Vendas_Orcamentos.ID_Cliente, Cadastro_Clientes.Nome
+ORDER BY Sum(Vendas_Orcamentos.TotalOrcamento) DESC;
+
+
+
+SP_ReturnReceitasXDespesas   - AG LocadOra
+
+SELECT Month(DataPagamento) AS Mes, Year(DataPagamento) AS Ano, Sum(IIf(Financeiro_Financas.FlagOPeracao=True,0,Financeiro_Financas.ValorPago)) AS TotalMesDespesas, Sum(IIf(Financeiro_Financas.FlagOPeracao=False,0,Financeiro_Financas.ValorPago)) AS TotalMesReceitas
+FROM Financeiro_Financas
+WHERE (((Financeiro_Financas.DataPagamento)>=[DataInicial] And (Financeiro_Financas.DataPagamento)<=[DataFinal] and Financeiro_Financas.FlagExclusao=False) and Financeiro_Financas.FlagCancelado = false)
+GROUP BY Month(DataPagamento), Year(DataPagamento);
+
+
+
+08002294848
+
+041  11 40034848

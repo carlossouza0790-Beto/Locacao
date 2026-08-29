@@ -1,0 +1,13 @@
+SPReturn_ConsisteNota
+
+PARAMETERS argDocumento Text ( 255 ), argFlagOperacao Bit;
+SELECT Financeiro_Financas.ID_Financas, Financeiro_Financas.Documento, Financeiro_Financas.FlagOperacao
+FROM Financeiro_Financas
+WHERE (((Financeiro_Financas.Documento)=[argDocumento]) AND ((Financeiro_Financas.FlagOperacao)=[argFlagOperacao]));
+
+SPReturn_ConsisteDocumento
+
+PARAMETERS argDocumento Text ( 255 ), argFlagOperacao Bit;
+SELECT Financeiro_Financas.ID_Financas, Financeiro_Financas.Documento, Financeiro_Financas.FlagOperacao
+FROM Financeiro_Financas
+WHERE (((Financeiro_Financas.Documento)=[argDocumento]) AND ((Financeiro_Financas.FlagOperacao)=[argFlagOperacao]));

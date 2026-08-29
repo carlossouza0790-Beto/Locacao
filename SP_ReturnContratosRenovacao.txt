@@ -1,0 +1,7 @@
+SP_ReturnContratosRenovacao
+
+PARAMETERS ArgContrato Text ( 255 );
+SELECT Vendas_Orcamentos.ID_Orcamento, Vendas_Orcamentos.Contrato & "/" & Vendas_Orcamentos.SubContrato AS Contrato, Vendas_Orcamentos.DataInicioContrato, Vendas_Orcamentos.DiasContrato, Vendas_Orcamentos.DataVencimentoLocacao, Vendas_Orcamentos.TotalOrcamento, Cadastro_Clientes.Nome as Cliente, Vendas_CadastroObras.Nome as Obra
+FROM (Vendas_Orcamentos LEFT JOIN Cadastro_Clientes ON Vendas_Orcamentos.ID_Cliente = Cadastro_Clientes.ID_Cliente) LEFT JOIN Vendas_CadastroObras ON Vendas_Orcamentos.ID_Obra = Vendas_CadastroObras.ID_Obras
+WHERE (((Vendas_Orcamentos.Contrato)=[argcontrato]))
+ORDER BY Vendas_Orcamentos.Contrato & "/" & Vendas_Orcamentos.SubContrato;

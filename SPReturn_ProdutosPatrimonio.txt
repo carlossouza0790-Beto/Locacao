@@ -1,0 +1,15 @@
+SPReturn_ProdutosPatrimonio
+
+
+SELECT Vendas_CadastroProdutosPatrimonio.ID_Patrimonio, Vendas_CadastroProdutosPatrimonio.ID_Produto, Vendas_CadastroProdutosPatrimonio.Patrimonio, Vendas_CadastroProdutosPatrimonio.DataCompra, Vendas_CadastroProdutosPatrimonio.NotaFiscal, Vendas_CadastroProdutosPatrimonio.ValorCompra, Vendas_CadastroProdutosPatrimonio.ValorVenda, Vendas_CadastroProdutosPatrimonio.Contrato, Vendas_CadastroProdutosPatrimonio.ID_Pedido, Cadastro_Clientes.Nome AS Cliente, Cadastro_Clientes.ID_Cliente
+FROM Vendas_CadastroProdutosPatrimonio LEFT JOIN Cadastro_Clientes ON Vendas_CadastroProdutosPatrimonio.ID_Cliente = Cadastro_Clientes.ID_Cliente
+WHERE (((Vendas_CadastroProdutosPatrimonio.ID_Produto)=[argID]) AND ((Vendas_CadastroProdutosPatrimonio.FlagExclusao)=False))
+ORDER BY Vendas_CadastroProdutosPatrimonio.Patrimonio;
+
+Pesquisa_Pedidos
+
+SELECT Vendas_Orcamentos.ID_Orcamento, Vendas_Orcamentos.NumeroFatura, Vendas_Orcamentos.Contrato & "/" & Vendas_Orcamentos.SubContrato AS Contrato, Cadastro_Clientes.Nome AS Cliente
+FROM Vendas_Orcamentos LEFT JOIN Cadastro_Clientes ON Vendas_Orcamentos.ID_Cliente = Cadastro_Clientes.ID_Cliente
+WHERE (((Vendas_Orcamentos.FlagExclusao)=False))
+ORDER BY Vendas_Orcamentos.ID_Orcamento;
+
